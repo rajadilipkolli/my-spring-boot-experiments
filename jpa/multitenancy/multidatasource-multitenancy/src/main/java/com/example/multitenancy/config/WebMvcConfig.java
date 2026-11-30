@@ -19,7 +19,8 @@ class WebMvcConfig implements WebMvcConfigurer {
         registry.addMapping(properties.getCors().getPathPattern())
                 .allowedMethods(properties.getCors().getAllowedMethods().split(","))
                 .allowedHeaders(properties.getCors().getAllowedHeaders().split(","))
-                .allowedOriginPatterns(properties.getCors().getAllowedOriginPatterns().split(","))
+                .allowedOriginPatterns(
+                        properties.getCors().getAllowedOriginPatterns().split(","))
                 .allowCredentials(properties.getCors().isAllowCredentials());
     }
 }
