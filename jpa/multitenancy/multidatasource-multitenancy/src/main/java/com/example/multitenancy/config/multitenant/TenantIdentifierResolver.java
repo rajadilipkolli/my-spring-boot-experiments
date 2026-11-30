@@ -1,7 +1,6 @@
 package com.example.multitenancy.config.multitenant;
 
 import java.util.Map;
-import java.util.Objects;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.jspecify.annotations.Nullable;
@@ -12,20 +11,17 @@ import org.springframework.stereotype.Component;
 public class TenantIdentifierResolver
         implements CurrentTenantIdentifierResolver<String>, HibernatePropertiesCustomizer {
 
-    private static final ThreadLocal<String> currentTenant = new ThreadLocal<>();
-
     public void setCurrentTenant(@Nullable String tenant) {
-        currentTenant.set(Objects.requireNonNullElse(tenant, "unknown"));
+        TenantContext.setFallbackTenant(tenant);
     }
 
     public void clearCurrentTenant() {
-        currentTenant.remove();
+        TenantContext.clearFallbackTenant();
     }
 
     @Override
     public String resolveCurrentTenantIdentifier() {
-        String tenant = currentTenant.get();
-        return tenant != null ? tenant : "unknown";
+        return TenantContext.getTenant();
     }
 
     @Override

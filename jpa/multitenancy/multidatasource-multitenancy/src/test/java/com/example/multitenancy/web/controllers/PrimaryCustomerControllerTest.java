@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.multitenancy.config.multitenant.TenantIdentifierResolver;
+import com.example.multitenancy.config.multitenant.TenantRegistry;
 import com.example.multitenancy.primary.controllers.PrimaryCustomerController;
 import com.example.multitenancy.primary.entities.PrimaryCustomer;
 import com.example.multitenancy.primary.model.request.PrimaryCustomerRequest;
@@ -50,10 +51,14 @@ class PrimaryCustomerControllerTest {
     @MockitoBean
     private TenantIdentifierResolver tenantIdentifierResolver;
 
+    @MockitoBean
+    private TenantRegistry tenantRegistry;
+
     private List<PrimaryCustomer> primaryCustomerList;
 
     @BeforeEach
     void setUp() {
+        given(tenantRegistry.isValidTenant(any())).willReturn(true);
         this.primaryCustomerList = new ArrayList<>();
         this.primaryCustomerList.add(new PrimaryCustomer()
                 .setId(1L)
