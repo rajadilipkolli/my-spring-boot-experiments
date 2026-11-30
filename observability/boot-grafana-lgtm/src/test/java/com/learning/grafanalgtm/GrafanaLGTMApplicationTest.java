@@ -2,6 +2,7 @@ package com.learning.grafanalgtm;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
@@ -10,6 +11,7 @@ import com.learning.grafanalgtm.common.ContainerConfig;
 import io.restassured.RestAssured;
 import io.restassured.authentication.PreemptiveBasicAuthScheme;
 import io.restassured.http.ContentType;
+import java.time.Duration;
 import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -80,19 +82,24 @@ class GrafanaLGTMApplicationTest {
                 .body("message", is("Hello, Guest!"));
 
         RestAssured.port = lgtmContainer.getMappedPort(9090);
-        given().contentType(ContentType.URLENC)
-                .body("query=up")
-                .when()
-                .post("/api/v1/query")
-                .then()
-                .statusCode(HttpStatus.SC_OK)
-                .contentType(ContentType.JSON)
-                .body("status", is("success"))
-                .body("data.resultType", is("vector"))
-                .body("data.result", not(empty()))
-                .body("data.result[0].value[1]", is("1")) // Verify service is up
-                .log()
-                .all();
+        // LGTM can be ready before the collector's first scrape reaches Prometheus.
+        await().pollInterval(Duration.ofSeconds(1))
+                .atMost(Duration.ofSeconds(15))
+                .untilAsserted(() -> {
+                    given().contentType(ContentType.URLENC)
+                            .body("query=up")
+                            .when()
+                            .post("/api/v1/query")
+                            .then()
+                            .statusCode(HttpStatus.SC_OK)
+                            .contentType(ContentType.JSON)
+                            .body("status", is("success"))
+                            .body("data.resultType", is("vector"))
+                            .body("data.result", not(empty()))
+                            .body("data.result[0].value[1]", is("1")) // Verify service is up
+                            .log()
+                            .all();
+                });
     }
 
     @Test
