@@ -17,6 +17,7 @@
     <properties>
         <java.version>25</java.version>
         <spotless.version>3.12.0</spotless.version>
+        <rest-assured.version>7.0.0</rest-assured.version>     
     </properties>
 
     <dependencyManagement>
@@ -84,7 +85,14 @@
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
             <scope>test</scope>
-            <version>6.3.0</version>
+            <version>${rest-assured.version}</version>
+        </dependency>
+         <!-- REST Assured 7 requires an explicit GPath engine for JSON assertions and extraction. -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path-gpath</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.httpcomponents.client5</groupId>
@@ -108,6 +116,7 @@
                         <palantirJavaFormat>
                             <version>2.103.0</version>
                         </palantirJavaFormat>
+                        <shortenFullyQualifiedTypes/>     
                         <importOrder/>
                         <removeUnusedImports/>
                         <formatAnnotations/>
