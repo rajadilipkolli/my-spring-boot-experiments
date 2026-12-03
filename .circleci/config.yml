@@ -64,6 +64,7 @@ jobs:
               echo "Fetching all objects (including blobs from blobless clone)..."
               git fetch --all
             fi
+            git gc --prune=now
 
       - run:
           name: Verify SonarCloud Authentication
