@@ -29,6 +29,8 @@ import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.data.redis.connection.stream.StreamOffset;
 import org.springframework.data.redis.connection.stream.StreamReadOptions;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
@@ -351,8 +353,8 @@ public class ScheduledBatchProcessor {
         return ackIds;
     }
 
-    private static final org.springframework.data.redis.core.script.RedisScript<Long> MOVE_TO_DLQ_SCRIPT =
-            new org.springframework.data.redis.core.script.DefaultRedisScript<>(
+    private static final RedisScript<Long> MOVE_TO_DLQ_SCRIPT =
+            new DefaultRedisScript<>(
                     "local dlq_key = KEYS[1]\n" + "local queue_key = KEYS[2]\n"
                             + "local payload = ARGV[1]\n"
                             + "local reason = ARGV[2]\n"

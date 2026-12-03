@@ -40,7 +40,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
@@ -112,12 +114,12 @@ class PostCommentCommandServiceTest {
     @DisplayName("Should publish PostCommentCreatedEvent when creating a comment")
     void shouldPublishEventWhenCreatingComment() {
         // Arrange
-        org.mockito.Mockito.lenient().when(redisTemplate.opsForValue()).thenReturn(valueOperations);
-        org.mockito.Mockito.lenient()
+        Mockito.lenient().when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        Mockito.lenient()
                 .when(valueOperations.setIfAbsent(
-                        org.mockito.ArgumentMatchers.anyString(),
-                        org.mockito.ArgumentMatchers.anyString(),
-                        org.mockito.ArgumentMatchers.any(java.time.Duration.class)))
+                        ArgumentMatchers.anyString(),
+                        ArgumentMatchers.anyString(),
+                        ArgumentMatchers.any(Duration.class)))
                 .thenReturn(true);
 
         Long postId = 1L;
