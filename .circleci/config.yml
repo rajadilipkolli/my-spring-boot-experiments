@@ -89,6 +89,12 @@ jobs:
             fi
 
       - run:
+          name: Verify SonarCloud Authentication
+          command: |
+            curl -sS -o /dev/null -w "SonarCloud HTTP Status: %{http_code}\n" \
+              -u "$SONAR_TOKEN:" \
+              https://sonarcloud.io/api/authentication/validate
+      - run:
           name: SonarCloud Analysis
           command: |
             mvn -T 1C verify \
