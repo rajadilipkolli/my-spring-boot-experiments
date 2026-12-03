@@ -289,6 +289,7 @@
                         <exclude>**/dtos/*</exclude>
                         <exclude>**/exceptions/*</exclude>
                         <exclude>**/*Constants*</exclude>
+                        <exclude>com/example/jooq/spring/db/**</exclude>
                     </excludes>
                 </configuration>
                 <executions>
