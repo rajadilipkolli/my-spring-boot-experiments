@@ -1,6 +1,6 @@
 *.xml text eol=lf
 *.yaml text eol=lf
 *.properties text eol=lf
-/graphql/boot-graphql-webmvc/src/**/*.java text eol=lf
+*.java text eol=lf
 /mvnw text eol=lf
 *.cmd text eol=crlf
