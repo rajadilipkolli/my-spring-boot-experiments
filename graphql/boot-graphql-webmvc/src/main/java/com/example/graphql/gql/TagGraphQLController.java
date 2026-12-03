@@ -1,16 +1,19 @@
 package com.example.graphql.gql;
 
 import com.example.graphql.exception.TagNotFoundException;
-import com.example.graphql.model.query.FindQuery;
+import com.example.graphql.model.request.TagsRequest;
 import com.example.graphql.model.response.TagResponse;
 import com.example.graphql.services.TagService;
+import com.example.graphql.utils.PageUtils;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.graphql.data.query.ScrollSubrange;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
@@ -27,17 +30,14 @@ public class TagGraphQLController {
     }
 
     @QueryMapping
-    public List<TagResponse> allTags(
-            @Argument(name = "pageNo") Integer pageNo,
-            @Argument(name = "pageSize") Integer pageSize,
-            @Argument(name = "sortBy") String sortBy,
-            @Argument(name = "sortDir") String sortDir) {
-        int page = pageNo != null ? pageNo : 0;
-        int size = pageSize != null ? pageSize : 100;
-        String sort = sortBy != null ? sortBy : "id";
-        String direction = sortDir != null ? sortDir : "asc";
-        FindQuery findQuery = new FindQuery(page, size, sort, direction);
-        return this.tagService.findAllTags(findQuery).data();
+    public Window<TagResponse> allTags(ScrollSubrange subrange) {
+        return this.tagService.findAllTags(
+                PageUtils.resolveScrollPosition(subrange), PageUtils.resolveScrollCount(subrange));
+    }
+
+    @QueryMapping
+    public TagResponse tagById(@Argument("id") Long id) {
+        return this.tagService.findTagById(id).orElseThrow(() -> new TagNotFoundException(id));
     }
 
     @QueryMapping
@@ -52,6 +52,14 @@ public class TagGraphQLController {
     }
 
     @MutationMapping
+    public TagResponse updateTag(@Argument("id") Long id, @Valid @Argument("tagInput") TagsRequest tagInput) {
+        if (!this.tagService.existsTagById(id)) {
+            throw new TagNotFoundException(id);
+        }
+        return this.tagService.updateTag(id, tagInput);
+    }
+
+    @MutationMapping
     public TagResponse updateTagDescription(
             @NotBlank @Argument("tagName") String tagName,
             @NotBlank @Argument("tagDescription") String tagDescription) {
@@ -62,6 +70,16 @@ public class TagGraphQLController {
     public boolean deleteTag(@NotBlank @Argument("tagName") String tagName) {
         this.tagService.deleteTagByName(tagName);
         log.info("Deleted tag with Name :{}", tagName);
+        return true;
+    }
+
+    @MutationMapping
+    public boolean deleteTagById(@Argument("id") Long id) {
+        if (!this.tagService.existsTagById(id)) {
+            throw new TagNotFoundException(id);
+        }
+        this.tagService.deleteTagById(id);
+        log.info("Deleted tag with Id :{}", id);
         return true;
     }
 }

@@ -15,8 +15,12 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.convert.ConversionService;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.ScrollPosition;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -107,5 +111,11 @@ public class TagService {
         TagEntity tagEntity = appConversionService.convert(tagsRequest, TagEntity.class);
         tagEntity.setId(id);
         return saveTag(tagEntity);
+    }
+
+    public Window<TagResponse> findAllTags(ScrollPosition scrollPosition, int limit) {
+        var tagWindow = tagRepository.findAllBy(
+                scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));
+        return tagWindow.map(tag -> appConversionService.convert(tag, TagResponse.class));
     }
 }
