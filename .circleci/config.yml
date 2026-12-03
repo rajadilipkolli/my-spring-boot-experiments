@@ -20,6 +20,13 @@ jobs:
             - maven-deps-v2-
 
       - run:
+          name: Verify Java and Maven Before Installation
+          command: |
+            java -version
+            javac -version
+            mvn -version
+
+      - run:
           name: Install Java 25 if Missing
           command: |
             if java -version 2>&1 | grep -qE 'version "25([.]|")'; then
@@ -49,7 +56,7 @@ jobs:
             fi
 
       - run:
-          name: Verify Java and Maven
+          name: Verify Java and Maven After Installation
           command: |
             java -version
             javac -version
@@ -57,7 +64,14 @@ jobs:
 
       - run:
           name: Fetch Full Git History
-          command: git fetch --unshallow || git fetch --all
+          command: |
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              echo "Shallow repository detected. Fetching full history..."
+              git fetch --unshallow
+            else
+              echo "Repository already contains full history."
+              git fetch --all
+            fi
 
       - run:
           name: Validate Project
