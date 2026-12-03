@@ -1,12 +1,26 @@
 package com.example.highrps.gatling.simulations;
 
-import static io.gatling.javaapi.core.CoreDsl.*;
-import static io.gatling.javaapi.http.HttpDsl.*;
+import static io.gatling.javaapi.core.CoreDsl.constantUsersPerSec;
+import static io.gatling.javaapi.core.CoreDsl.details;
+import static io.gatling.javaapi.core.CoreDsl.global;
+import static io.gatling.javaapi.core.CoreDsl.nothingFor;
+import static io.gatling.javaapi.core.CoreDsl.percent;
+import static io.gatling.javaapi.core.CoreDsl.rampUsersPerSec;
+import static io.gatling.javaapi.core.CoreDsl.scenario;
+import static io.gatling.javaapi.http.HttpDsl.http;
 
 import com.example.highrps.gatling.config.LoadTestConfig;
-import com.example.highrps.gatling.scenarios.*;
-import io.gatling.javaapi.core.*;
-import io.gatling.javaapi.http.*;
+import com.example.highrps.gatling.scenarios.AuthorScenario;
+import com.example.highrps.gatling.scenarios.CommentScenario;
+import com.example.highrps.gatling.scenarios.PostScenario;
+import com.example.highrps.gatling.scenarios.ReadCommentsScenario;
+import com.example.highrps.gatling.scenarios.ReadPostScenario;
+import com.example.highrps.gatling.scenarios.TagScenario;
+import io.gatling.javaapi.core.OpenInjectionStep;
+import io.gatling.javaapi.core.PopulationBuilder;
+import io.gatling.javaapi.core.ScenarioBuilder;
+import io.gatling.javaapi.core.Simulation;
+import io.gatling.javaapi.http.HttpProtocolBuilder;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
