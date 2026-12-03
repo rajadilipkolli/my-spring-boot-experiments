@@ -11,10 +11,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.json.JsonMapper;
 
 @ActiveProfiles({"test"})
-@SpringBootTest(
-        webEnvironment = RANDOM_PORT
-        //        classes = {ContainerConfig.class}
-        )
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = ContainerConfig.class)
 @AutoConfigureMockMvc
 public abstract class AbstractIntegrationTest {
 

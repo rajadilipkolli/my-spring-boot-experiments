@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -19,6 +20,9 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
 
     private static final Logger logger =
             LoggerFactory.getLogger(StrategyPluginApplicationTests.class);
+
+    @Value("${loki.uri}")
+    private String lokiPushUri;
 
     @Test
     void fetchingExcel() {
@@ -95,7 +99,11 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
     }
 
     private void verifyLogsInLoki() {
-        RestClient lokiClient = RestClient.builder().baseUrl("http://localhost:3100").build();
+        String lokiBase =
+                lokiPushUri.contains("/loki/api/v1/push")
+                        ? lokiPushUri.substring(0, lokiPushUri.indexOf("/loki/api/v1/push"))
+                        : lokiPushUri;
+        RestClient lokiClient = RestClient.builder().baseUrl(lokiBase).build();
 
         // Check if Loki is available and has labels
         JsonNode labelsResponse =
