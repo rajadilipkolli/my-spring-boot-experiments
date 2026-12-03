@@ -226,6 +226,7 @@
                     <java>
                         <shortenFullyQualifiedTypes/>
                         <expandWildcardImports />
+                        <forbidWildcardImports />
                         <palantirJavaFormat>
                             <version>2.103.0</version>
                         </palantirJavaFormat>
