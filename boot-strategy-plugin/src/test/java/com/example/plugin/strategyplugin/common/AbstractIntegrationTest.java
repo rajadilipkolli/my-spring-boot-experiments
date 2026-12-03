@@ -7,14 +7,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.json.JsonMapper;
 
 @ActiveProfiles({"test"})
-@SpringBootTest(
-        webEnvironment = RANDOM_PORT
-        //        classes = {ContainerConfig.class}
-        )
+@SpringBootTest(webEnvironment = RANDOM_PORT)
+@ContextConfiguration(loader = LgtmTestContextLoader.class)
 @AutoConfigureMockMvc
 public abstract class AbstractIntegrationTest {
 
