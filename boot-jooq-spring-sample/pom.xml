@@ -339,6 +339,16 @@
                             <outputDirectory>${jacoco.itReportFolder}</outputDirectory>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${jacoco.itReportFile}</dataFile>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
