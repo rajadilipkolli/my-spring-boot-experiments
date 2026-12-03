@@ -79,11 +79,10 @@ jobs:
           command: mvn validate
 
       - run:
-        name: SonarCloud Analysis
-        command: |
-          mvn -T 1C verify \
-            org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
-        no_output_timeout: 45m
+          name: SonarCloud Analysis
+          command: |
+            mvn -T 1C verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          no_output_timeout: 45m
 
       - save_cache:
           paths:
