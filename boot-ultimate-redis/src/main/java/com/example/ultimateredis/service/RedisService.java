@@ -3,11 +3,13 @@ package com.example.ultimateredis.service;
 import com.example.ultimateredis.config.RedisProperties;
 import com.example.ultimateredis.config.RedisValueOperationsUtil;
 import com.example.ultimateredis.model.AddRedisRequest;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.resilience.annotation.ConcurrencyLimit;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
@@ -74,11 +76,10 @@ public class RedisService {
     @ConcurrencyLimit(limit = 5)
     public String digest(String key) {
         String fullKey = buildKey(key);
-        return redisStringUtil.getRedisTemplate().execute((org.springframework.data.redis.core.RedisCallback<String>)
-                connection -> {
-                    byte[] result = (byte[])
-                            connection.execute("DIGEST", fullKey.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                    return result != null ? new String(result, java.nio.charset.StandardCharsets.UTF_8) : null;
-                });
+        return redisStringUtil.getRedisTemplate().execute((RedisCallback<String>) connection -> {
+            byte[] result = (byte[]) connection.execute(
+                    "DIGEST", fullKey.getBytes(StandardCharsets.UTF_8));
+            return result != null ? new String(result, StandardCharsets.UTF_8) : null;
+        });
     }
 }
