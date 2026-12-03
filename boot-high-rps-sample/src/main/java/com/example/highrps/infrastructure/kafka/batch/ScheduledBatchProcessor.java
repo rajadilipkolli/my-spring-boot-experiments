@@ -353,21 +353,20 @@ public class ScheduledBatchProcessor {
         return ackIds;
     }
 
-    private static final RedisScript<Long> MOVE_TO_DLQ_SCRIPT =
-            new DefaultRedisScript<>(
-                    "local dlq_key = KEYS[1]\n" + "local queue_key = KEYS[2]\n"
-                            + "local payload = ARGV[1]\n"
-                            + "local reason = ARGV[2]\n"
-                            + "local record_id = ARGV[3]\n"
-                            + "local consumer_group = ARGV[4]\n"
-                            + "if payload == \"\" then\n"
-                            + "    redis.call('XADD', dlq_key, '*', 'reason', reason, 'originalRecordId', record_id)\n"
-                            + "else\n"
-                            + "    redis.call('XADD', dlq_key, '*', 'payload', payload, 'reason', reason, 'originalRecordId', record_id)\n"
-                            + "end\n"
-                            + "redis.call('XACK', queue_key, consumer_group, record_id)\n"
-                            + "return 1\n",
-                    Long.class);
+    private static final RedisScript<Long> MOVE_TO_DLQ_SCRIPT = new DefaultRedisScript<>(
+            "local dlq_key = KEYS[1]\n" + "local queue_key = KEYS[2]\n"
+                    + "local payload = ARGV[1]\n"
+                    + "local reason = ARGV[2]\n"
+                    + "local record_id = ARGV[3]\n"
+                    + "local consumer_group = ARGV[4]\n"
+                    + "if payload == \"\" then\n"
+                    + "    redis.call('XADD', dlq_key, '*', 'reason', reason, 'originalRecordId', record_id)\n"
+                    + "else\n"
+                    + "    redis.call('XADD', dlq_key, '*', 'payload', payload, 'reason', reason, 'originalRecordId', record_id)\n"
+                    + "end\n"
+                    + "redis.call('XACK', queue_key, consumer_group, record_id)\n"
+                    + "return 1\n",
+            Long.class);
 
     private void moveToDlq(String queueKey, String payload, String reason, String recordId) {
         try {

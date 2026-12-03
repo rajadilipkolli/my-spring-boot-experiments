@@ -192,8 +192,7 @@ class PostCommandServiceTest {
         given(redisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .willReturn(true);
-        CompletableFuture<SendResult<String, Object>> pendingSend =
-                new CompletableFuture<>();
+        CompletableFuture<SendResult<String, Object>> pendingSend = new CompletableFuture<>();
         given(kafkaTemplate.send(anyString(), anyString(), any())).willReturn(pendingSend);
 
         AppProperties pendingAppProperties = new AppProperties();
