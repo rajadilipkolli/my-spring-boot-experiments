@@ -1,9 +1,9 @@
 package com.example.highrps.gatling.scenarios;
 
 import static io.gatling.javaapi.core.CoreDsl.exec;
+import static io.gatling.javaapi.core.CoreDsl.jsonPath;
 import static io.gatling.javaapi.core.CoreDsl.percent;
 import static io.gatling.javaapi.http.HttpDsl.http;
-import static io.gatling.javaapi.http.HttpDsl.jsonPath;
 import static io.gatling.javaapi.http.HttpDsl.status;
 
 import com.example.highrps.gatling.feeders.PostFeeder;
