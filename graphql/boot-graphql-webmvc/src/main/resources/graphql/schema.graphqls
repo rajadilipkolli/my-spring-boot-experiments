@@ -25,12 +25,14 @@ type Post{
 }
 
 type Tags {
+    id:ID
     tagName:String!
     tagDescription:String
 }
 
 type PostComments {
     commentId:ID
+    postId:ID
     title:String!
     content:String
     published:Boolean
@@ -39,26 +41,44 @@ type PostComments {
 }
 
 type PostDetails {
-    id:ID!
+    id:ID
     detailsKey:String
-    createdAt:LocalDateTime!
+    createdBy:String
+    createdAt:LocalDateTime
 }
 
 type Query {
-    allAuthors(first: Int, after: String): AuthorConnection
+    allAuthors(first: Int, after: String, last: Int, before: String): AuthorConnection
+    authorById(id: ID!): Author
     findAuthorByEmailId(email: String!): Author
-    allTags(pageNo: Int, pageSize: Int, sortBy: String, sortDir: String): [Tags!]
-    findTagByName(tagName: String!) : Tags
+    allPosts(first: Int, after: String, last: Int, before: String): PostConnection
+    postById(id: ID!): Post
     allPostsByEmail(email: String!): [Post]
+    allPostComments(first: Int, after: String, last: Int, before: String): PostCommentConnection
+    postCommentById(id: ID!): PostComments
+    allPostDetails(first: Int, after: String, last: Int, before: String): PostDetailsConnection
+    postDetailsById(id: ID!): PostDetails
+    allTags(first: Int, after: String, last: Int, before: String): TagConnection
+    tagById(id: ID!): Tags
+    findTagByName(tagName: String!) : Tags
 }
 
 type Mutation {
     createAuthor(authorInput: AuthorInput!): Author
+    updateAuthor(id: ID!, authorInput: AuthorInput!): Author
+    deleteAuthor(id: ID!): Boolean
     createTag(tagName: String!, tagDescription: String) : Tags
+    updateTag(id: ID!, tagInput: TagsInput!): Tags
     updateTagDescription(tagName: String!, tagDescription: String!) : Tags
     deleteTag(tagName: String!) : Boolean
+    deleteTagById(id: ID!): Boolean
     createPost(newPostRequest: NewPostRequest!): Post
+    updatePost(id: ID!, newPostRequest: NewPostRequest!): Post
+    deletePost(id: ID!): Boolean
     addCommentToPost(addCommentToPostRequest: AddCommentToPostRequest!): PostComments
+    updatePostComment(id: ID!, commentInput: PostCommentsInput!): PostComments
+    deletePostComment(id: ID!): Boolean
+    updatePostDetails(id: ID!, postDetailsInput: PostDetailsInput!): PostDetails
 }
 
 input AddCommentToPostRequest {
@@ -84,6 +104,7 @@ input TagsInput {
 
 input PostDetailsInput {
     detailsKey:String
+    createdBy:String
 }
 
 input PostCommentsInput {
@@ -114,5 +135,45 @@ type AuthorEdge {
 
 type AuthorConnection {
     edges: [AuthorEdge]
+    pageInfo: PageInfo!
+}
+
+type PostEdge {
+    node: Post
+    cursor: String!
+}
+
+type PostConnection {
+    edges: [PostEdge]
+    pageInfo: PageInfo!
+}
+
+type PostCommentEdge {
+    node: PostComments
+    cursor: String!
+}
+
+type PostCommentConnection {
+    edges: [PostCommentEdge]
+    pageInfo: PageInfo!
+}
+
+type PostDetailsEdge {
+    node: PostDetails
+    cursor: String!
+}
+
+type PostDetailsConnection {
+    edges: [PostDetailsEdge]
+    pageInfo: PageInfo!
+}
+
+type TagEdge {
+    node: Tags
+    cursor: String!
+}
+
+type TagConnection {
+    edges: [TagEdge]
     pageInfo: PageInfo!
 }
