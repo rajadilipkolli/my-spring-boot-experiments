@@ -51,11 +51,17 @@ jobs:
       - run:
           name: Fetch Full Git History
           command: |
+            # CircleCI uses blobless clones (--filter=blob:none) for performance.
+            # Remove the partial-clone filter so the next fetch downloads all blobs,
+            # which SonarCloud's jgit-based blame requires for historical file analysis.
+            git config --local --unset core.partialclonefilter 2>/dev/null || true
+            git config --local --unset remote.origin.partialclonefilter 2>/dev/null || true
+
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
               echo "Fetching full Git history..."
               git fetch --unshallow
             else
-              echo "Repository already contains full history."
+              echo "Fetching all objects (including blobs from blobless clone)..."
               git fetch --all
             fi
             git gc --prune=now
