@@ -17,8 +17,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.core.convert.ConversionService;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.ScrollPosition;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -101,5 +105,15 @@ public class PostService {
 
     public boolean existsPostById(Long id) {
         return postRepository.existsById(id);
+    }
+
+    public long countPosts() {
+        return postRepository.count();
+    }
+
+    public Window<PostResponse> findAllPosts(ScrollPosition scrollPosition, int limit) {
+        var postWindow = postRepository.findAllBy(
+                scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));
+        return postWindow.map(post -> appConversionService.convert(post, PostResponse.class));
     }
 }

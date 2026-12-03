@@ -85,6 +85,10 @@ public class AuthorService {
         return this.authorRepository.existsById(id);
     }
 
+    public long countAuthors() {
+        return authorRepository.count();
+    }
+
     public Window<AuthorResponse> findAllAuthors(ScrollPosition scrollPosition, int limit) {
         var authorWindow = authorRepository.findAllBy(
                 scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));
