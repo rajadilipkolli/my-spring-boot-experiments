@@ -1,4 +1,8 @@
+
 version: 2.1
+
+orbs:
+  maven: circleci/maven@1.4.1
 
 executors:
   machine_executor:
@@ -6,7 +10,6 @@ executors:
       image: ubuntu-2404:current
     environment:
       MAVEN_OPTS: "-Xmx2g -XX:+UseG1GC"
-      SONAR_SCANNER_JAVA_OPTS: "-Xmx2g"
 
 jobs:
   build:
@@ -15,49 +18,31 @@ jobs:
     steps:
       - checkout
 
-      - restore_cache:
-          keys:
-            - maven-deps-v2-{{ checksum "pom.xml" }}
-            - maven-deps-v2-
-
-      - run:
-          name: Verify Java and Maven Before Installation
-          command: |
-            java -version
-            javac -version
-            mvn -version
-
       - run:
           name: Install Java 25 if Missing
           command: |
-            if java -version 2>&1 | grep -qE 'version "25([.]|")'; then
-              echo "Java 25 already installed."
-            else
+            JDK_DIR=$(find /usr/lib/jvm -maxdepth 1 -type d -name 'jdk-25*' 2>/dev/null | head -n 1)
+
+            if [ -z "$JDK_DIR" ]; then
               echo "Installing Java 25..."
               wget -q https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
               sudo mkdir -p /usr/lib/jvm
               sudo tar -xzf jdk-25_linux-x64_bin.tar.gz -C /usr/lib/jvm
-
               JDK_DIR=$(find /usr/lib/jvm -maxdepth 1 -type d -name 'jdk-25*' | head -n 1)
-
-              echo "export JAVA_HOME=$JDK_DIR" >> "$BASH_ENV"
-              echo 'export PATH=$JAVA_HOME/bin:$PATH' >> "$BASH_ENV"
-            fi
-
-      - run:
-          name: Install Maven if Missing
-          command: |
-            if command -v mvn >/dev/null 2>&1; then
-              echo "Maven already installed."
             else
-              MAVEN_VERSION=3.10.2
-              wget -q https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz
-              tar -xzf apache-maven-${MAVEN_VERSION}-bin.tar.gz
-              echo "export PATH=$PWD/apache-maven-${MAVEN_VERSION}/bin:\$PATH" >> "$BASH_ENV"
+              echo "Java 25 already installed: $JDK_DIR"
             fi
 
+            if [ -z "$JDK_DIR" ]; then
+              echo "ERROR: Java 25 installation failed."
+              exit 1
+            fi
+
+            echo "export JAVA_HOME=$JDK_DIR" >> "$BASH_ENV"
+            echo 'export PATH=$JAVA_HOME/bin:$PATH' >> "$BASH_ENV"
+
       - run:
-          name: Verify Java and Maven After Installation
+          name: Verify Java and Maven
           command: |
             java -version
             javac -version
@@ -67,7 +52,7 @@ jobs:
           name: Fetch Full Git History
           command: |
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              echo "Shallow repository detected. Fetching full history..."
+              echo "Fetching full Git history..."
               git fetch --unshallow
             else
               echo "Repository already contains full history."
@@ -75,19 +60,33 @@ jobs:
             fi
 
       - run:
-          name: Validate Project
-          command: mvn validate
-
-      - run:
-          name: SonarCloud Analysis
+          name: Verify SonarCloud Authentication
           command: |
-            mvn -T 1C verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
-          no_output_timeout: 45m
+            if [ -z "${SONAR_TOKEN:-}" ]; then
+              echo "ERROR: SONAR_TOKEN is missing."
+              exit 1
+            fi
 
-      - save_cache:
-          paths:
-            - ~/.m2
-          key: maven-deps-v2-{{ checksum "pom.xml" }}
+            STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+              -u "$SONAR_TOKEN:" \
+              https://sonarcloud.io/api/authentication/validate)
+
+            echo "SonarCloud authentication HTTP status: $STATUS"
+
+            if [ "$STATUS" != "200" ]; then
+              echo "ERROR: SonarCloud authentication failed."
+              exit 1
+            fi
+
+      - maven/with_cache:
+          steps:
+            - run:
+                name: Build and SonarCloud Analysis
+                command: |
+                  mvn -T 1C verify \
+                    org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+                    -Dsonar.token="$SONAR_TOKEN"
+                no_output_timeout: 45m
 
 workflows:
   main:
