@@ -77,8 +77,7 @@ public class RedisService {
     public String digest(String key) {
         String fullKey = buildKey(key);
         return redisStringUtil.getRedisTemplate().execute((RedisCallback<String>) connection -> {
-            byte[] result = (byte[]) connection.execute(
-                    "DIGEST", fullKey.getBytes(StandardCharsets.UTF_8));
+            byte[] result = (byte[]) connection.execute("DIGEST", fullKey.getBytes(StandardCharsets.UTF_8));
             return result != null ? new String(result, StandardCharsets.UTF_8) : null;
         });
     }
