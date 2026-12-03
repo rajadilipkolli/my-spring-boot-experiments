@@ -1,4 +1,3 @@
-
 version: 2.1
 
 orbs:
@@ -16,7 +15,8 @@ jobs:
     executor: machine_executor
 
     steps:
-      - checkout
+      - checkout:
+          method: full
 
       - run:
           name: Install Java 25 if Missing
@@ -51,20 +51,32 @@ jobs:
       - run:
           name: Fetch Full Git History
           command: |
-            # CircleCI uses blobless clones (--filter=blob:none) for performance.
-            # Remove the partial-clone filter so the next fetch downloads all blobs,
-            # which SonarCloud's jgit-based blame requires for historical file analysis.
-            git config --local --unset core.partialclonefilter 2>/dev/null || true
-            git config --local --unset remote.origin.partialclonefilter 2>/dev/null || true
+            # Ensure the repository is neither shallow nor a partial (blobless) clone,
+            # as SonarCloud's JGit-based blame requires all historical blobs locally.
+            CHANGED=false
 
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
               echo "Fetching full Git history..."
               git fetch --unshallow
-            else
-              echo "Fetching all objects (including blobs from blobless clone)..."
-              git fetch --all
+              CHANGED=true
             fi
-            git gc --prune=now
+
+            if [ "$(git config --bool --get remote.origin.promisor 2>/dev/null || echo false)" = "true" ] || \
+               [ -n "$(git config --get remote.origin.partialclonefilter 2>/dev/null || true)" ] || \
+               [ -n "$(git config --get core.partialclonefilter 2>/dev/null || true)" ]; then
+              echo "Converting partial clone to full clone..."
+              git config --local --unset core.partialclonefilter 2>/dev/null || true
+              git config --local --unset remote.origin.partialclonefilter 2>/dev/null || true
+              git config --local --unset remote.origin.promisor 2>/dev/null || true
+              git fetch --refetch
+              CHANGED=true
+            fi
+
+            if [ "$CHANGED" = "true" ]; then
+              git gc --prune=now
+            else
+              echo "Repository already contains full Git history and all objects."
+            fi
 
       - run:
           name: Verify SonarCloud Authentication
