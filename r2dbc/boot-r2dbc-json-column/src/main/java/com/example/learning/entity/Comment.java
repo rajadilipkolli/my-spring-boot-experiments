@@ -96,14 +96,14 @@ public class Comment {
     }
 
     public static class Builder {
-        private java.util.UUID id;
+        private UUID id;
         private String content;
-        private java.util.UUID postId;
-        private java.time.LocalDateTime createdAt;
-        private java.time.LocalDateTime updatedAt;
+        private UUID postId;
+        private LocalDateTime createdAt;
+        private LocalDateTime updatedAt;
         private Short version;
 
-        public Builder id(java.util.UUID id) {
+        public Builder id(UUID id) {
             this.id = id;
             return this;
         }
@@ -113,17 +113,17 @@ public class Comment {
             return this;
         }
 
-        public Builder postId(java.util.UUID postId) {
+        public Builder postId(UUID postId) {
             this.postId = postId;
             return this;
         }
 
-        public Builder createdAt(java.time.LocalDateTime createdAt) {
+        public Builder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
             return this;
         }
 
-        public Builder updatedAt(java.time.LocalDateTime updatedAt) {
+        public Builder updatedAt(LocalDateTime updatedAt) {
             this.updatedAt = updatedAt;
             return this;
         }
