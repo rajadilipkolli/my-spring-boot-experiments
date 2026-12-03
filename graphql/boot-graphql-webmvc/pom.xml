@@ -303,6 +303,7 @@
                 <configuration>
                     <java>
                         <shortenFullyQualifiedTypes/>
+                        <expandWildcardImports />
                         <palantirJavaFormat>
                             <version>2.103.0</version>
                         </palantirJavaFormat>
