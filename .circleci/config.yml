@@ -58,6 +58,7 @@ jobs:
               echo "Repository already contains full history."
               git fetch --all
             fi
+            git gc --prune=now
 
       - run:
           name: Verify SonarCloud Authentication
