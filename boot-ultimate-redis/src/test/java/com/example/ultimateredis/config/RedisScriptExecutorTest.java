@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -141,7 +142,7 @@ class RedisScriptExecutorTest {
         scriptExecutor.executeScript(script, Boolean.class, keys);
 
         // Assert
-        verify(redisTemplate, org.mockito.Mockito.times(2)).execute(scriptCaptor.capture(), eq(keys));
+        verify(redisTemplate, times(2)).execute(scriptCaptor.capture(), eq(keys));
 
         List<RedisScript<Object>> scripts = scriptCaptor.getAllValues();
         assertThat(scripts).hasSize(2);

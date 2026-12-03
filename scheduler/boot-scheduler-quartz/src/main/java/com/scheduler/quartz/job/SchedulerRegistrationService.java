@@ -7,7 +7,10 @@ import static org.quartz.TriggerBuilder.newTrigger;
 
 import com.scheduler.quartz.model.response.ScheduleJob;
 import java.util.UUID;
-import org.quartz.*;
+import org.quartz.DateBuilder;
+import org.quartz.JobBuilder;
+import org.quartz.JobDetail;
+import org.quartz.Trigger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

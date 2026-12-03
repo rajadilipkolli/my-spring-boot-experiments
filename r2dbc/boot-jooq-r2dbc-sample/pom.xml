@@ -323,6 +323,9 @@
                 <version>${spotless.version}</version>
                 <configuration>
                     <java>
+                        <shortenFullyQualifiedTypes/>
+                        <expandWildcardImports />
+                        <forbidWildcardImports />
                         <googleJavaFormat>
                             <version>2.0.0</version>
                             <style>AOSP</style>

@@ -1,6 +1,7 @@
 package com.example.graphql.querydsl.mapper;
 
-import com.example.graphql.querydsl.entities.*;
+import com.example.graphql.querydsl.entities.Post;
+import com.example.graphql.querydsl.entities.PostTag;
 import com.example.graphql.querydsl.model.request.CreatePostRequest;
 import com.example.graphql.querydsl.model.request.TagRequest;
 import com.example.graphql.querydsl.model.request.UpdatePostRequest;

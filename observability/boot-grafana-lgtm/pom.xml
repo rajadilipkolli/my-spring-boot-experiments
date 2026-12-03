@@ -113,10 +113,12 @@
                 <version>${spotless.version}</version>
                 <configuration>
                     <java>
+                        <shortenFullyQualifiedTypes/>
                         <palantirJavaFormat>
                             <version>2.103.0</version>
                         </palantirJavaFormat>
-                        <shortenFullyQualifiedTypes/>     
+                        <expandWildcardImports />
+                        <forbidWildcardImports />     
                         <importOrder/>
                         <removeUnusedImports/>
                         <formatAnnotations/>

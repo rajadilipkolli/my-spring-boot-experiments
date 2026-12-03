@@ -12,6 +12,7 @@ import com.example.mongoes.repository.mongodb.ChangeStreamResumeRepository;
 import com.mongodb.client.model.changestream.ChangeStreamDocument;
 import com.mongodb.client.model.changestream.OperationType;
 import java.util.List;
+import org.bson.BsonDocument;
 import org.bson.BsonObjectId;
 import org.bson.BsonTimestamp;
 import org.bson.Document;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -87,7 +89,7 @@ class ChangeStreamStartupListenerTest {
     void processBatch_WithDelete_ShouldBulkDeleteById() {
         BsonTimestamp ts = new BsonTimestamp(300, 1);
         ObjectId objectId = new ObjectId();
-        org.bson.BsonDocument docKey = new org.bson.BsonDocument("_id", new BsonObjectId(objectId));
+        BsonDocument docKey = new BsonDocument("_id", new BsonObjectId(objectId));
 
         ChangeStreamDocument<Document> rawDoc = mock(ChangeStreamDocument.class);
         given(rawDoc.getDocumentKey()).willReturn(docKey);
@@ -131,7 +133,7 @@ class ChangeStreamStartupListenerTest {
 
         StepVerifier.create(resultFlux).expectNext(insertEvent, deleteEvent).verifyComplete();
 
-        verify(restaurantESRepository, org.mockito.Mockito.never()).saveAll(anyList());
+        verify(restaurantESRepository, Mockito.never()).saveAll(anyList());
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<String>> captor = ArgumentCaptor.forClass(List.class);
         verify(restaurantESRepository).deleteAllById(captor.capture());
@@ -159,7 +161,7 @@ class ChangeStreamStartupListenerTest {
 
         StepVerifier.create(resultFlux).expectNext(deleteEvent, insertEvent).verifyComplete();
 
-        verify(restaurantESRepository, org.mockito.Mockito.never()).deleteAllById(anyList());
+        verify(restaurantESRepository, Mockito.never()).deleteAllById(anyList());
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Restaurant>> captor = ArgumentCaptor.forClass(List.class);
         verify(restaurantESRepository).saveAll(captor.capture());

@@ -2,6 +2,7 @@ package com.example.plugin.strategyplugin.common;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.test.context.SpringBootContextLoader;
 import org.springframework.test.context.MergedContextConfiguration;
 import org.testcontainers.grafana.LgtmStackContainer;
@@ -9,7 +10,8 @@ import org.testcontainers.grafana.LgtmStackContainer;
 public class LgtmTestContextLoader extends SpringBootContextLoader {
 
     @Override
-    protected String[] getInlinedProperties(MergedContextConfiguration mergedConfig) {
+    protected String @NonNull [] getInlinedProperties(
+            @NonNull MergedContextConfiguration mergedConfig) {
         // Spring Boot initializes Logback before the context can register dynamic properties.
         LgtmStackContainer lgtm = LgtmFixture.CONTAINER;
         List<String> properties =

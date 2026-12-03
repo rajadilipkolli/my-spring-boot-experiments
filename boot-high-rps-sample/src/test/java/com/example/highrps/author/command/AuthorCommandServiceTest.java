@@ -23,6 +23,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -116,8 +118,7 @@ class AuthorCommandServiceTest {
         given(redisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .willReturn(true);
-        CompletableFuture<org.springframework.kafka.support.SendResult<String, Object>> pendingSend =
-                new CompletableFuture<>();
+        CompletableFuture<SendResult<String, Object>> pendingSend = new CompletableFuture<>();
         given(kafkaTemplate.send(anyString(), anyString(), any())).willReturn(pendingSend);
 
         AppProperties pendingAppProperties = new AppProperties();
@@ -134,7 +135,7 @@ class AuthorCommandServiceTest {
 
         assertThatThrownBy(
                         () -> pendingAuthorCommandService.createAuthor(command).join())
-                .isInstanceOf(java.util.concurrent.CompletionException.class);
+                .isInstanceOf(CompletionException.class);
 
         verify(redisTemplate, never()).delete(anyString());
     }
