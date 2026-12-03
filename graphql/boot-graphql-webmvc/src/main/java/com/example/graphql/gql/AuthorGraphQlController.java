@@ -22,12 +22,13 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
-import org.springframework.graphql.data.query.ScrollSubrange;
+import org.springframework.graphql.data.pagination.Subrange;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
@@ -113,9 +114,8 @@ public class AuthorGraphQlController {
     }
 
     @QueryMapping
-    public Window<AuthorResponse> allAuthors(ScrollSubrange subrange) {
-        return this.authorService.findAllAuthors(
-                PageUtils.resolveScrollPosition(subrange), PageUtils.resolveScrollCount(subrange));
+    public Window<AuthorResponse> allAuthors(Subrange<ScrollPosition> subrange) {
+        return PageUtils.scroll(subrange, this.authorService::findAllAuthors, this.authorService::countAuthors);
     }
 
     @QueryMapping

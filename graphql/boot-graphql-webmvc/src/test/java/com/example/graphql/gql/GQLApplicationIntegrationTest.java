@@ -19,6 +19,70 @@ import org.junit.jupiter.params.provider.CsvSource;
 class GQLApplicationIntegrationTest extends AbstractIntegrationTest {
 
     @Test
+    void backwardPostPaginationUsesAscendingOrderAndExclusiveCursors() {
+        String selection = """
+                { edges { cursor node { id } }
+                  pageInfo { startCursor endCursor hasPreviousPage hasNextPage } }
+                """;
+        String root = "allPosts";
+        var all = graphQlTester
+                .document("{ allPosts(first: 1000) " + selection + "}")
+                .execute();
+        var ids = all.path(root + ".edges[*].node.id").entityList(Long.class).get();
+        var cursors =
+                all.path(root + ".edges[*].cursor").entityList(String.class).get();
+        assertThat(ids).hasSizeGreaterThan(3).isSorted();
+
+        var tail =
+                graphQlTester.document("{ allPosts(last: 2) " + selection + "}").execute();
+        tail.path(root + ".edges[*].node.id")
+                .entityList(Long.class)
+                .containsExactly(ids.get(ids.size() - 2), ids.getLast());
+        tail.path(root + ".pageInfo.startCursor").entity(String.class).isEqualTo(cursors.get(cursors.size() - 2));
+        tail.path(root + ".pageInfo.endCursor").entity(String.class).isEqualTo(cursors.getLast());
+        tail.path(root + ".pageInfo.hasPreviousPage").entity(Boolean.class).isEqualTo(true);
+        tail.path(root + ".pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
+
+        String before = "query($cursor: String!) { allPosts(before: $cursor) " + selection + "}";
+        var previous = graphQlTester
+                .document(before)
+                .variable("cursor", cursors.get(3))
+                .execute();
+        previous.path(root + ".edges[*].node.id")
+                .entityList(Long.class)
+                .containsExactly(ids.get(0), ids.get(1), ids.get(2));
+        previous.path(root + ".pageInfo.hasPreviousPage").entity(Boolean.class).isEqualTo(false);
+        previous.path(root + ".pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(true);
+
+        graphQlTester
+                .document(before)
+                .variable("cursor", cursors.getFirst())
+                .execute()
+                .path(root + ".edges")
+                .entityList(Object.class)
+                .hasSize(0);
+
+        graphQlTester
+                .document("query($cursor: String!) { allPosts(last: 1001, before: $cursor) " + selection + "}")
+                .variable("cursor", cursors.get(3))
+                .execute()
+                .errors()
+                .expect(error -> error.getMessage().contains("Page size must be between 1 and 1000"))
+                .verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"first, -1", "first, 0", "last, -1", "last, 1001"})
+    void rejectsInvalidScrollCounts(String argument, int count) {
+        graphQlTester
+                .document("{ allTags(%s: %d) { edges { cursor } } }".formatted(argument, count))
+                .execute()
+                .errors()
+                .expect(error -> error.getMessage().contains("Page size must be between 1 and 1000"))
+                .verify();
+    }
+
+    @Test
     @Order(1)
     void allAuthors() {
         graphQlTester
@@ -468,6 +532,42 @@ class GQLApplicationIntegrationTest extends AbstractIntegrationTest {
                 .path("updatePostComment.published")
                 .entity(Boolean.class)
                 .isEqualTo(true);
+
+        var updateWithoutContent = """
+                mutation($id: ID!, $content: String) {
+                    updatePostComment(id: $id, commentInput: {title: "Title only", content: $content}) {
+                        title
+                        content
+                    }
+                }
+                """;
+
+        graphQlTester
+                .document(updateWithoutContent)
+                .variable("id", commentId)
+                .execute()
+                .path("updatePostComment.title")
+                .entity(String.class)
+                .isEqualTo("Title only")
+                .path("updatePostComment.content")
+                .entity(String.class)
+                .isEqualTo("UpdatedCommentContent");
+        graphQlTester
+                .document(updateWithoutContent)
+                .variable("id", commentId)
+                .variable("content", null)
+                .execute()
+                .path("updatePostComment.content")
+                .entity(String.class)
+                .isEqualTo("UpdatedCommentContent");
+        graphQlTester
+                .document(updateWithoutContent)
+                .variable("id", commentId)
+                .variable("content", " \t\n")
+                .execute()
+                .errors()
+                .expect(error -> error.getMessage().contains("CommentContent must not be blank"))
+                .verify();
 
         var deleteMutation = """
                 mutation deletePostComment($id: ID!) {

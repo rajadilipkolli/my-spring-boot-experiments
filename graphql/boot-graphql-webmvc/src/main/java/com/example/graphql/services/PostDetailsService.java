@@ -55,6 +55,10 @@ public class PostDetailsService {
         return Optional.ofNullable(appConversionService.convert(persistedDetails, PostDetailsResponse.class));
     }
 
+    public long countPostDetails() {
+        return postDetailsRepository.count();
+    }
+
     public Window<PostDetailsResponse> findAllPostDetails(ScrollPosition scrollPosition, int limit) {
         var detailsWindow = postDetailsRepository.findAllBy(
                 scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));

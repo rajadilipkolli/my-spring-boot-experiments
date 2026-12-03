@@ -9,11 +9,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
-import org.springframework.graphql.data.query.ScrollSubrange;
+import org.springframework.graphql.data.pagination.Subrange;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
@@ -30,9 +31,8 @@ public class TagGraphQLController {
     }
 
     @QueryMapping
-    public Window<TagResponse> allTags(ScrollSubrange subrange) {
-        return this.tagService.findAllTags(
-                PageUtils.resolveScrollPosition(subrange), PageUtils.resolveScrollCount(subrange));
+    public Window<TagResponse> allTags(Subrange<ScrollPosition> subrange) {
+        return PageUtils.scroll(subrange, this.tagService::findAllTags, this.tagService::countTags);
     }
 
     @QueryMapping

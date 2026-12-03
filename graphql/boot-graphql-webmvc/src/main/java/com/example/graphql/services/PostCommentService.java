@@ -107,6 +107,10 @@ public class PostCommentService {
         return saveAndConvert(postCommentEntity);
     }
 
+    public long countPostComments() {
+        return postCommentRepository.count();
+    }
+
     public Window<PostCommentResponse> findAllPostComments(ScrollPosition scrollPosition, int limit) {
         var commentWindow = postCommentRepository.findAllBy(
                 scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));

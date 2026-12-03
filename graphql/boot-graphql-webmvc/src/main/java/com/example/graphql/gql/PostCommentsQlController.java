@@ -7,11 +7,12 @@ import com.example.graphql.model.response.PostCommentResponse;
 import com.example.graphql.services.PostCommentService;
 import com.example.graphql.utils.PageUtils;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
-import org.springframework.graphql.data.query.ScrollSubrange;
+import org.springframework.graphql.data.pagination.Subrange;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
@@ -26,9 +27,9 @@ public class PostCommentsQlController {
     }
 
     @QueryMapping
-    public Window<PostCommentResponse> allPostComments(ScrollSubrange subrange) {
-        return this.postCommentService.findAllPostComments(
-                PageUtils.resolveScrollPosition(subrange), PageUtils.resolveScrollCount(subrange));
+    public Window<PostCommentResponse> allPostComments(Subrange<ScrollPosition> subrange) {
+        return PageUtils.scroll(
+                subrange, this.postCommentService::findAllPostComments, this.postCommentService::countPostComments);
     }
 
     @QueryMapping

@@ -107,6 +107,10 @@ public class PostService {
         return postRepository.existsById(id);
     }
 
+    public long countPosts() {
+        return postRepository.count();
+    }
+
     public Window<PostResponse> findAllPosts(ScrollPosition scrollPosition, int limit) {
         var postWindow = postRepository.findAllBy(
                 scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));

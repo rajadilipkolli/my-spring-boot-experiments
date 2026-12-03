@@ -9,11 +9,12 @@ import com.example.graphql.services.PostService;
 import com.example.graphql.utils.PageUtils;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
-import org.springframework.graphql.data.query.ScrollSubrange;
+import org.springframework.graphql.data.pagination.Subrange;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
@@ -28,9 +29,8 @@ public class PostQlController {
     }
 
     @QueryMapping
-    public Window<PostResponse> allPosts(ScrollSubrange subrange) {
-        return this.postService.findAllPosts(
-                PageUtils.resolveScrollPosition(subrange), PageUtils.resolveScrollCount(subrange));
+    public Window<PostResponse> allPosts(Subrange<ScrollPosition> subrange) {
+        return PageUtils.scroll(subrange, this.postService::findAllPosts, this.postService::countPosts);
     }
 
     @QueryMapping

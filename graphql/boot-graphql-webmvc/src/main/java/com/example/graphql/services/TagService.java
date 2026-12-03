@@ -113,6 +113,10 @@ public class TagService {
         return saveTag(tagEntity);
     }
 
+    public long countTags() {
+        return tagRepository.count();
+    }
+
     public Window<TagResponse> findAllTags(ScrollPosition scrollPosition, int limit) {
         var tagWindow = tagRepository.findAllBy(
                 scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));
