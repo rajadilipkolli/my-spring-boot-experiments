@@ -28,8 +28,7 @@ class CustomerGraphQLControllerTest {
     @Test
     void query_all_customers() {
         Customer customer = new Customer(1, "junit");
-        given(customerGraphQLService.findAllCustomers(
-                        ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt()))
+        given(customerGraphQLService.findAllCustomers(ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt()))
                 .willReturn(Flux.just(customer));
         given(customerGraphQLService.findAllOrdersByCustomers(List.of(customer)))
                 .willReturn(Mono.just(Map.of(customer, List.of(new Orders(2, 1)))));
