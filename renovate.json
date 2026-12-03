@@ -11,6 +11,11 @@
         "digest"
       ],
       "automerge": true
+    },
+    {
+      "matchPackageNames": ["org.sonarsource.scanner.maven:sonar-maven-plugin"],
+      "allowedVersions": "4.0.0.4121",
+      "description": "Pin sonar-maven-plugin to 4.0.0.4121 — 4.0.1.6619+ causes HTTP 403/401 auth errors with SonarCloud"
     }
   ]
 }
