@@ -78,8 +78,22 @@ jobs:
           command: mvn validate
 
       - run:
+          name: Verify SonarCloud Configuration
+          command: |
+            if [ -n "${SONAR_TOKEN:-}" ]; then
+              echo "SUCCESS: SONAR_TOKEN is available."
+            else
+              echo "ERROR: SONAR_TOKEN is missing."
+              echo "Check CircleCI SonarCloud context access."
+              exit 1
+            fi
+
+      - run:
           name: SonarCloud Analysis
-          command: mvn -T 1C verify sonar:sonar
+          command: |
+            mvn -T 1C verify \
+              org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+              -Dsonar.token="$SONAR_TOKEN"
           no_output_timeout: 45m
 
       - save_cache:
