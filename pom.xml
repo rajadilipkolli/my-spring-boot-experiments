@@ -32,11 +32,11 @@
         <module>batch-boot-jpa-sample</module>
         <module>boot-api-archunit-sample</module>
         <module>boot-chaos-monkey</module>
-        <!-- <module>boot-high-rps-sample</module>
-        <module>boot-jooq-spring-sample</module> -->
+        <module>boot-high-rps-sample</module>
+        <module>boot-jooq-spring-sample</module>
         <module>boot-mongodb-elasticsearch</module>
         <module>boot-opensearch-sample</module>
-        <!-- <module>boot-rabbitmq-thymeleaf</module>
+        <module>boot-rabbitmq-thymeleaf</module>
         <module>boot-rest-docs-sample</module>
         <module>boot-strategy-plugin</module>
         <module>boot-togglz-sample</module>
@@ -75,7 +75,7 @@
         <module>scheduler/boot-scheduler-quartz</module>
         <module>scheduler/boot-scheduler-shedlock</module>
         <module>open-api-spring-boot</module>
-        <module>jmh-benchmark</module> -->
+        <module>jmh-benchmark</module>
     </modules>
 
     <profiles>

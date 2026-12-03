@@ -1,8 +1,5 @@
 version: 2.1
 
-orbs:
-  maven: circleci/maven@2.4.1
-
 executors:
   machine_executor:
     machine:
@@ -10,25 +7,24 @@ executors:
     environment:
       MAVEN_OPTS: "-Xmx2g -XX:+UseG1GC"
 
-jobs:
-  build:
-    executor: machine_executor
-
+commands:
+  install_java_25:
     steps:
-      - checkout:
-          method: full
-
+      - restore_cache:
+          keys:
+            - jdk25-v1
       - run:
           name: Install Java 25 if Missing
           command: |
-            JDK_DIR=$(find /usr/lib/jvm -maxdepth 1 -type d -name 'jdk-25*' 2>/dev/null | head -n 1)
+            mkdir -p "$HOME/.local/jdks"
+            JDK_DIR=$(find /usr/lib/jvm "$HOME/.local/jdks" -maxdepth 1 -type d -name 'jdk-25*' 2>/dev/null | head -n 1)
 
             if [ -z "$JDK_DIR" ]; then
               echo "Installing Java 25..."
-              wget -q https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
-              sudo mkdir -p /usr/lib/jvm
-              sudo tar -xzf jdk-25_linux-x64_bin.tar.gz -C /usr/lib/jvm
-              JDK_DIR=$(find /usr/lib/jvm -maxdepth 1 -type d -name 'jdk-25*' | head -n 1)
+              wget -q https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz -O /tmp/jdk-25.tar.gz
+              tar -xzf /tmp/jdk-25.tar.gz -C "$HOME/.local/jdks"
+              rm -f /tmp/jdk-25.tar.gz
+              JDK_DIR=$(find "$HOME/.local/jdks" -maxdepth 1 -type d -name 'jdk-25*' | head -n 1)
             else
               echo "Java 25 already installed: $JDK_DIR"
             fi
@@ -40,16 +36,123 @@ jobs:
 
             echo "export JAVA_HOME=$JDK_DIR" >> "$BASH_ENV"
             echo 'export PATH=$JAVA_HOME/bin:$PATH' >> "$BASH_ENV"
+      - save_cache:
+          key: jdk25-v1
+          paths:
+            - ~/.local/jdks
 
+  prepare_pom_checksums:
+    steps:
       - run:
-          name: Verify Java and Maven
+          name: Compute Maven POM Checksums
           command: |
-            java -version
-            javac -version
-            mvn -version
+            find . -name "pom.xml" | sort | xargs sha256sum > /tmp/pom-checksums.txt
+            echo "node=${CIRCLE_NODE_INDEX:-sonar}" > /tmp/m2-node-key.txt
+            cat /tmp/pom-checksums.txt >> /tmp/m2-node-key.txt
+
+jobs:
+  verify:
+    executor: machine_executor
+    parallelism: 6
+
+    steps:
+      - checkout
+      - install_java_25
+      - prepare_pom_checksums
+
+      - restore_cache:
+          keys:
+            - m2-v1-{{ checksum "/tmp/m2-node-key.txt" }}
+            - m2-sonar-v1-{{ checksum "/tmp/pom-checksums.txt" }}
+            - m2-sonar-v1-
+            - m2-v1-
 
       - run:
-          name: Fetch Full Git History
+          name: Verify Assigned Modules
+          command: |
+            MODULES=$(python3 -c '
+            import os, xml.etree.ElementTree as ET
+            root = ET.parse("pom.xml").getroot()
+            mods = []
+            for elem in root:
+                if elem.tag.split("}")[-1] == "modules":
+                    mods = [m.text.strip() for m in elem if m.tag.split("}")[-1] == "module" and m.text and m.text.strip()]
+                    break
+            idx = int(os.environ.get("CIRCLE_NODE_INDEX", "0"))
+            total = int(os.environ.get("CIRCLE_NODE_TOTAL", "1"))
+            assigned = [m for i, m in enumerate(mods) if i % total == idx]
+            print(",".join(assigned))
+            ')
+
+            echo "Container ${CIRCLE_NODE_INDEX}/${CIRCLE_NODE_TOTAL} assigned modules: ${MODULES:-<none>}"
+
+            if [ -n "$MODULES" ]; then
+              mvn -B -T 1C verify \
+                -pl "$MODULES" \
+                -Dmaven.artifact.threads=8 \
+                -Dspring-boot.repackage.skip=true \
+                -Dcyclonedx.skip=true
+            else
+              echo "No modules assigned to this container; skipping verify."
+            fi
+          no_output_timeout: 30m
+
+      - save_cache:
+          key: m2-v1-{{ checksum "/tmp/m2-node-key.txt" }}
+          paths:
+            - ~/.m2/repository
+
+      - run:
+          name: Package Target Outputs for SonarCloud
+          command: |
+            mkdir -p .sonar-workspace
+            python3 -c '
+            import os, tarfile
+            keep = {
+                "classes",
+                "test-classes",
+                "jacoco",
+                "test-results",
+                "surefire-reports",
+                "failsafe-reports",
+                "generated-sources",
+                "generated-test-sources",
+            }
+            idx = os.environ.get("CIRCLE_NODE_INDEX", "0")
+            out_path = f".sonar-workspace/targets-{idx}.tar.gz"
+            added = 0
+            with tarfile.open(out_path, "w:gz") as tar:
+                for root, dirs, _ in os.walk("."):
+                    if root.startswith("./.git") or root.startswith("./.sonar-workspace"):
+                        dirs[:] = []
+                        continue
+                    if os.path.basename(root) == "target":
+                        dirs[:] = [d for d in dirs if d in keep]
+                        for d in dirs:
+                            tar.add(os.path.join(root, d))
+                            added += 1
+                        dirs[:] = []
+            print(f"Packaged {added} target directories into {out_path}")
+            '
+
+      - persist_to_workspace:
+          root: .sonar-workspace
+          paths:
+            - "*.tar.gz"
+
+  sonar:
+    executor: machine_executor
+    environment:
+      MAVEN_OPTS: "-Xmx4g -XX:+UseG1GC"
+
+    steps:
+      - checkout:
+          method: full
+
+      - install_java_25
+
+      - run:
+          name: Verify Full Git History
           command: |
             # Ensure the repository is neither shallow nor a partial (blobless) clone,
             # as SonarCloud's JGit-based blame requires all historical blobs locally.
@@ -97,21 +200,64 @@ jobs:
               exit 1
             fi
 
-      - maven/with_cache:
-          steps:
-            - run:
-                name: Build and SonarCloud Analysis
-                command: |
-                  mvn -T 1C verify \
-                    org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
-                    -Dsonar.token="$SONAR_TOKEN"
-                no_output_timeout: 45m
+      - attach_workspace:
+          at: .sonar-workspace
+
+      - run:
+          name: Extract Module Build Artifacts
+          command: |
+            shopt -s nullglob
+            for archive in .sonar-workspace/*.tar.gz; do
+              echo "Extracting $archive..."
+              tar -xzf "$archive"
+            done
+            rm -rf .sonar-workspace
+
+      - prepare_pom_checksums
+
+      - restore_cache:
+          keys:
+            - m2-sonar-v1-{{ checksum "/tmp/pom-checksums.txt" }}
+            - m2-sonar-v1-
+            - m2-v1-
+
+      - restore_cache:
+          keys:
+            - sonar-cache-v1-5.9.0.7382
+            - sonar-cache-v1-
+
+      - run:
+          name: Run SonarCloud Analysis
+          command: |
+            mvn -B -T 1C initialize \
+              org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+              -Dmaven.artifact.threads=8 \
+              -Dsonar.token="$SONAR_TOKEN"
+          no_output_timeout: 20m
+
+      - save_cache:
+          key: m2-sonar-v1-{{ checksum "/tmp/pom-checksums.txt" }}
+          paths:
+            - ~/.m2/repository
+
+      - save_cache:
+          key: sonar-cache-v1-5.9.0.7382
+          paths:
+            - ~/.sonar/cache
 
 workflows:
   main:
     jobs:
-      - build:
+      - verify:
+          filters:
+            branches:
+              only:
+                - main
+                - develop
+      - sonar:
           context: SonarCloud
+          requires:
+            - verify
           filters:
             branches:
               only:
