@@ -17,7 +17,7 @@ public class ContainersConfig {
     @Bean
     @RestartScope
     ElasticsearchContainer elasticsearchContainer() {
-        return new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.5.7")
+        return new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.6.0")
                 .withEnv(Map.of("xpack.security.enabled", "false"))
                 .withStartupTimeout(Duration.ofMinutes(3));
     }
