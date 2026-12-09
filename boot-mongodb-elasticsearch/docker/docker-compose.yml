@@ -2,7 +2,7 @@ name: mongodb-elasticsearch-integration
 services:
   mongodb:
     hostname: mongodb
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     volumes:
       - mongodb:/data/db
     ports:
