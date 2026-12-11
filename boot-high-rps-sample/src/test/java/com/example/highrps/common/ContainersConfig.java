@@ -31,7 +31,7 @@ public class ContainersConfig {
     @Bean
     @ServiceConnection
     LgtmStackContainer lgtmContainer() {
-        return new LgtmStackContainer(DockerImageName.parse("grafana/otel-lgtm:0.42.0"))
+        return new LgtmStackContainer(DockerImageName.parse("grafana/otel-lgtm:0.43.0"))
                 .withStartupTimeout(Duration.ofMinutes(2))
                 .withReuse(true);
     }
