@@ -132,7 +132,7 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.title", is("Validation Error")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Required parameter 'tenant' is not present.")))
-                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
+                .andExpect(jsonPath("$.instance").doesNotExist());
     }
 
     @Test
@@ -150,7 +150,7 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.title", is("Validation Error")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Required parameter 'tenant' is not present.")))
-                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
+                .andExpect(jsonPath("$.instance").doesNotExist());
     }
 
     @Test
@@ -196,7 +196,7 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.title", is("Constraint Violation")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Invalid request content.")))
-                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.instance").doesNotExist())
                 .andExpect(jsonPath("$.violations", hasSize(1)))
                 .andExpect(jsonPath("$.violations[0].field", is("name")))
                 .andExpect(jsonPath("$.violations[0].message", is("Name cannot be Blank")));
