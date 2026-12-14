@@ -104,7 +104,7 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.title", is("Validation Error")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Required parameter 'tenant' is not present.")))
-                .andExpect(jsonPath("$.instance").doesNotExist());
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -118,7 +118,7 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.title", is("Validation Error")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Required parameter 'tenant' is not present.")))
-                .andExpect(jsonPath("$.instance").doesNotExist());
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -164,7 +164,7 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                 .andExpect(jsonPath("$.status", is(403)))
                 .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                .andExpect(jsonPath("$.instance").doesNotExist());
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
