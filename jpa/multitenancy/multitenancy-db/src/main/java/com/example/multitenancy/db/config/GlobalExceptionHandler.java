@@ -1,6 +1,5 @@
 package com.example.multitenancy.db.config;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
 import java.util.Comparator;
@@ -21,11 +20,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ProblemDetail onException(
-            MethodArgumentNotValidException methodArgumentNotValidException, HttpServletRequest request) {
+    ProblemDetail onException(MethodArgumentNotValidException methodArgumentNotValidException) {
         ProblemDetail problemDetail =
                 ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request content.");
-        problemDetail.setInstance(URI.create(request.getRequestURI()));
         problemDetail.setTitle("Constraint Violation");
         List<ApiValidationError> validationErrorsList = methodArgumentNotValidException.getAllErrors().stream()
                 .map(objectError -> {
@@ -51,9 +48,8 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ProblemDetail onConstraintValidationException(ConstraintViolationException e, HttpServletRequest request) {
+    public ProblemDetail onConstraintValidationException(ConstraintViolationException e) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation error");
-        problemDetail.setInstance(URI.create(request.getRequestURI()));
         problemDetail.setTitle("Constraint Violation");
 
         List<ApiValidationError> validationErrors = e.getConstraintViolations().stream()
@@ -77,10 +73,9 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)
-    public ProblemDetail onMissingRequestHeaderException(MissingRequestHeaderException e, HttpServletRequest request) {
+    public ProblemDetail onMissingRequestHeaderException(MissingRequestHeaderException e) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST, "Required header '" + e.getHeaderName() + "' is not present.");
-        problemDetail.setInstance(URI.create(request.getRequestURI()));
         problemDetail.setTitle("Header Violation");
         problemDetail.setType(URI.create("https://multitenancy.com/errors/header-error"));
         return problemDetail;

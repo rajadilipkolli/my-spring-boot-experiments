@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.example.mongoes.document.Restaurant;
@@ -22,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -133,7 +133,7 @@ class ChangeStreamStartupListenerTest {
 
         StepVerifier.create(resultFlux).expectNext(insertEvent, deleteEvent).verifyComplete();
 
-        verify(restaurantESRepository, Mockito.never()).saveAll(anyList());
+        verify(restaurantESRepository, never()).saveAll(anyList());
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<String>> captor = ArgumentCaptor.forClass(List.class);
         verify(restaurantESRepository).deleteAllById(captor.capture());
@@ -161,7 +161,7 @@ class ChangeStreamStartupListenerTest {
 
         StepVerifier.create(resultFlux).expectNext(deleteEvent, insertEvent).verifyComplete();
 
-        verify(restaurantESRepository, Mockito.never()).deleteAllById(anyList());
+        verify(restaurantESRepository, never()).deleteAllById(anyList());
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Restaurant>> captor = ArgumentCaptor.forClass(List.class);
         verify(restaurantESRepository).saveAll(captor.capture());

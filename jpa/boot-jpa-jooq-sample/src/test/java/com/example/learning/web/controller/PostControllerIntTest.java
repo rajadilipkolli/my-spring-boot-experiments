@@ -140,7 +140,7 @@ class PostControllerIntTest extends AbstractIntegrationTest {
                     assertThat(problemDetail.getTitle()).isEqualTo("Constraint Violation");
                     assertThat(problemDetail.getStatus()).isEqualTo(400);
                     assertThat(problemDetail.getDetail()).isEqualTo("Invalid request content.");
-                    assertThat(problemDetail.getInstance()).isEqualTo(URI.create("/api/users/junit/posts/"));
+                    assertThat(problemDetail.getInstance()).isNull();
                 });
 
         // Test with blank content
@@ -166,7 +166,7 @@ class PostControllerIntTest extends AbstractIntegrationTest {
                     assertThat(problemDetail.getTitle()).isEqualTo("Constraint Violation");
                     assertThat(problemDetail.getStatus()).isEqualTo(400);
                     assertThat(problemDetail.getDetail()).isEqualTo("Invalid request content.");
-                    assertThat(problemDetail.getInstance()).isEqualTo(URI.create("/api/users/junit/posts/"));
+                    assertThat(problemDetail.getInstance()).isNull();
                 });
     }
 
@@ -213,7 +213,7 @@ class PostControllerIntTest extends AbstractIntegrationTest {
                     assertThat(problemDetail.getTitle()).isEqualTo("Duplicate entry");
                     assertThat(problemDetail.getStatus()).isEqualTo(409);
                     assertThat(problemDetail.getDetail()).isEqualTo("Post with title : Duplicate Title already exists");
-                    assertThat(problemDetail.getInstance()).isEqualTo(URI.create("/api/users/junit/posts/"));
+                    assertThat(problemDetail.getInstance()).isNull();
                     assertThat(problemDetail.getProperties())
                             .isNotNull()
                             .isNotEmpty()
@@ -270,7 +270,7 @@ class PostControllerIntTest extends AbstractIntegrationTest {
         assertThat(problemDetail.getTitle()).isEqualTo("Not Found");
         assertThat(problemDetail.getStatus()).isEqualTo(404);
         assertThat(problemDetail.getDetail()).isEqualTo("Post with title '" + title + "' not found for user 'junit'");
-        assertThat(problemDetail.getInstance()).isEqualTo(URI.create("/api/users/junit/posts/" + title));
+        assertThat(problemDetail.getInstance()).isNull();
     }
 
     @Test

@@ -26,6 +26,6 @@ public class ContainersConfig {
     @Bean
     @RestartScope
     MongoDBContainer mongoDBContainer() {
-        return new MongoDBContainer(DockerImageName.parse("mongo").withTag("9.0.8")).withSharding();
+        return new MongoDBContainer(DockerImageName.parse("mongo").withTag("9.0.9")).withSharding();
     }
 }

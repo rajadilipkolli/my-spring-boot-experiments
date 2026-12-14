@@ -73,7 +73,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
 
             mockMvc.perform(get("/api/customers/secondary").header("X-tenantId", "invalid_tenant"))
                     .andExpect(status().isForbidden())
@@ -82,7 +82,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/secondary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
         }
 
         @Test
@@ -96,7 +96,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
 
             mockMvc.perform(get("/api/customers/secondary").header("X-tenantId", ""))
                     .andExpect(status().isForbidden())
@@ -105,7 +105,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/secondary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
         }
     }
 

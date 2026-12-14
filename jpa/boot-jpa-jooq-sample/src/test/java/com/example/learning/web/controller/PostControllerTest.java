@@ -61,7 +61,7 @@ class PostControllerTest {
                     assertThat(problemDetail.getTitle()).isEqualTo("Constraint Violation");
                     assertThat(problemDetail.getStatus()).isEqualTo(400);
                     assertThat(problemDetail.getDetail()).isEqualTo("Invalid request content.");
-                    assertThat(problemDetail.getInstance()).isEqualTo(URI.create("/api/users/testuser/posts/"));
+                    assertThat(problemDetail.getInstance()).isNull();
 
                     @SuppressWarnings("unchecked")
                     List<Map<String, String>> violations = (List<Map<String, String>>)
@@ -139,7 +139,7 @@ class PostControllerTest {
                     assertThat(problemDetail.getTitle()).isEqualTo("Constraint Violation");
                     assertThat(problemDetail.getStatus()).isEqualTo(400);
                     assertThat(problemDetail.getDetail()).isEqualTo("Invalid request content.");
-                    assertThat(problemDetail.getInstance()).isEqualTo(URI.create("/api/users/testuser/posts/"));
+                    assertThat(problemDetail.getInstance()).isNull();
 
                     @SuppressWarnings("unchecked")
                     List<Map<String, String>> violations = (List<Map<String, String>>)

@@ -110,7 +110,7 @@ class TagEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Tag: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/tags/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -182,7 +182,7 @@ class TagEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Tag: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/tags/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -207,6 +207,6 @@ class TagEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Tag: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/tags/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 }

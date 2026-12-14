@@ -75,10 +75,11 @@ class RestaurantControllerIntTest extends AbstractIntegrationTest {
                         "type":"https://api.mongoes.com/errors/duplicate-restaurant",
                         "title":"Conflict",
                         "status":409,
-                        "detail":"Restaurant with name 'Restaurant2' already exists",
-                        "instance":"/api/restaurant"
+                        "detail":"Restaurant with name 'Restaurant2' already exists"
                         }
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -239,10 +240,11 @@ class RestaurantControllerIntTest extends AbstractIntegrationTest {
                         "type":"https://api.mongoes.com/errors/restaurant-not-found",
                         "title":"Not Found",
                         "status":404,
-                        "detail":"Restaurant not found with id: 999999",
-                        "instance":"/api/restaurant/999999"
+                        "detail":"Restaurant not found with id: 999999"
                         }
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -261,10 +263,11 @@ class RestaurantControllerIntTest extends AbstractIntegrationTest {
                             "type":"https://api.mongoes.com/errors/restaurant-not-found",
                             "title":"Not Found",
                             "status":404,
-                            "detail":"Restaurant not found with name: Non Existent Restaurant",
-                            "instance":"/api/restaurant/name/Non%20Existent%20Restaurant"
+                            "detail":"Restaurant not found with name: Non Existent Restaurant"
                         }
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     private RestaurantRequest getRestaurantRequest(

@@ -40,7 +40,6 @@ public class TenantScopeFilter extends OncePerRequestFilter {
                     ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Unknown Database tenant");
             problemDetail.setType(URI.create("https://multitenancy.com/errors/tenant-error"));
             problemDetail.setTitle("Invalid Tenant");
-            problemDetail.setInstance(URI.create(request.getRequestURI()));
 
             response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
