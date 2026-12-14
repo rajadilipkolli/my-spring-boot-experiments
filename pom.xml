@@ -47,7 +47,6 @@
         <module>graphql/boot-graphql-webmvc</module>
         <module>httpClients/boot-http-proxy</module>
         <module>httpClients/boot-restclient</module>
-        <module>httpClients/boot-rest-template</module>
         <module>httpClients/boot-web-client-mvc</module>
         <module>httpClients/boot-spring-grpc</module>
         <module>httpClients/boot-web-client-webflux</module>

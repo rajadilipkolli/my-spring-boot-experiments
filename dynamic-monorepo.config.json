@@ -15,7 +15,6 @@
     "boot-data-multipledatasources":      { "path": "jpa/boot-data-multipledatasources", "targets": ["test"] },
     "boot-hibernate2ndlevelcache-sample": { "path": "jpa/boot-hibernate2ndlevelcache-sample", "targets": ["test"] },
     "httpClients-boot-http-proxy":        { "path": "httpClients/boot-http-proxy", "targets": ["test"] },
-    "httpClients-boot-rest-template":     { "path": "httpClients/boot-rest-template", "targets": ["test"] },
     "httpClients-boot-restclient":        { "path": "httpClients/boot-restclient", "targets": ["test"] },
     "httpClients-boot-spring-grpc":       { "path": "httpClients/boot-spring-grpc", "targets": ["test"] },
     "httpClients-boot-web-client-webflux":{ "path": "httpClients/boot-web-client-webflux", "targets": ["test"] },
