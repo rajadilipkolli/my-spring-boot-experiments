@@ -28,8 +28,7 @@ public class TenantFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws IOException {
         var tenant = request.getParameter("tenant");
         String path = request.getRequestURI().substring(request.getContextPath().length());
@@ -65,11 +64,7 @@ public class TenantFilter extends OncePerRequestFilter {
     }
 
     private void writeProblem(
-            HttpServletResponse response,
-            HttpStatus status,
-            String title,
-            String detail,
-            String typeUrl)
+            HttpServletResponse response, HttpStatus status, String title, String detail, String typeUrl)
             throws IOException {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
         problemDetail.setType(URI.create(typeUrl));
