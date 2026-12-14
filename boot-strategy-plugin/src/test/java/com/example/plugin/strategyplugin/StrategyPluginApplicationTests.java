@@ -35,6 +35,7 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .bodyJson()
+                .doesNotHavePath("$.instance")
                 .convertTo(ProblemDetail.class)
                 .satisfies(problemDetail -> {
                     assertThat(problemDetail.getDetail())
@@ -43,10 +44,6 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
                     assertThat(problemDetail.getStatus()).isEqualTo(400);
                     assertThat(problemDetail.getType())
                             .hasToString("https://api.service.com/errors/bad-request");
-                    assertThat(problemDetail.getInstance())
-                            .isNotNull()
-                            .extracting(Object::toString)
-                            .isEqualTo("/fetch");
                 });
     }
 
