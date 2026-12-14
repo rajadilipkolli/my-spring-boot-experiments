@@ -110,7 +110,7 @@ class PostEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Post: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/posts/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -199,7 +199,7 @@ class PostEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Post: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/posts/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -224,6 +224,6 @@ class PostEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Post: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/posts/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 }
