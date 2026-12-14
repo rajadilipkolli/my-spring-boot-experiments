@@ -77,7 +77,9 @@ class RestaurantControllerIntTest extends AbstractIntegrationTest {
                         "status":409,
                         "detail":"Restaurant with name 'Restaurant2' already exists"
                         }
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -240,7 +242,9 @@ class RestaurantControllerIntTest extends AbstractIntegrationTest {
                         "status":404,
                         "detail":"Restaurant not found with id: 999999"
                         }
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -261,7 +265,9 @@ class RestaurantControllerIntTest extends AbstractIntegrationTest {
                             "status":404,
                             "detail":"Restaurant not found with name: Non Existent Restaurant"
                         }
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     private RestaurantRequest getRestaurantRequest(

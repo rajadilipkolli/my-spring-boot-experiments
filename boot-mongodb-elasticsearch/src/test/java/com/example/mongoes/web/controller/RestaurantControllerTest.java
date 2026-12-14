@@ -82,7 +82,9 @@ class RestaurantControllerTest {
                          \t\t}
                          \t]
                          }
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -104,7 +106,9 @@ class RestaurantControllerTest {
                 .json(
                         """
                               {"type":"https://api.mongoes.com/errors/validation-error","title":"Bad Request","status":400,"detail":"Invalid request content."}
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -126,7 +130,9 @@ class RestaurantControllerTest {
                 .json(
                         """
                               {"type":"https://api.mongoes.com/errors/validation-error","title":"Bad Request","status":400,"detail":"Invalid request content."}
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -170,7 +176,9 @@ class RestaurantControllerTest {
                 .json(
                         """
                               {"type":"https://api.mongoes.com/errors/validation-error","title":"Bad Request","status":400,"detail":"Invalid request content."}
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -194,7 +202,9 @@ class RestaurantControllerTest {
                 .json(
                         """
                               {"type":"https://api.mongoes.com/errors/validation-error","title":"Bad Request","status":400,"detail":"Invalid request content."}
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -271,7 +281,9 @@ class RestaurantControllerTest {
                 .json(
                         """
                         {"type":"https://api.mongoes.com/errors/validation-error","title":"Constraint Violation","status":400,"detail":"Validation failed","violations":[{"object":"RestaurantController","field":"findRestaurantByName.restaurantName","rejectedValue":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","message":"size must be between 0 and 255"}]}
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -436,7 +448,9 @@ class RestaurantControllerTest {
                 .json(
                         """
                               {"type":"https://api.mongoes.com/errors/validation-error","title":"Bad Request","status":400,"detail":"Invalid request content."}
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test
@@ -478,7 +492,9 @@ class RestaurantControllerTest {
                 .json(
                         """
                         {"type":"https://api.mongoes.com/errors/validation-error","title":"Constraint Violation","status":400,"detail":"Validation failed","violations":[{"object":"RestaurantController","field":"updateGradesOfRestaurant.grades[0].date","rejectedValue":null,"message":"Date cannot be null"},{"object":"RestaurantController","field":"updateGradesOfRestaurant.grades[0].grade","rejectedValue":null,"message":"Grade cannot be blank"},{"object":"RestaurantController","field":"updateGradesOfRestaurant.grades[0].score","rejectedValue":null,"message":"Score cannot be null"}]}
-                        """);
+                        """)
+                .jsonPath("$.instance")
+                .doesNotHaveJsonPath();
     }
 
     @Test

@@ -374,7 +374,9 @@ class SearchControllerTest {
                     .expectStatus()
                     .isBadRequest()
                     .expectBody()
-                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lat"));
+                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lat"))
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -393,7 +395,9 @@ class SearchControllerTest {
                     .expectStatus()
                     .isBadRequest()
                     .expectBody()
-                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lon"));
+                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lon"))
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
     }
 
@@ -425,7 +429,9 @@ class SearchControllerTest {
                                 "status": 400,
                                 "detail": "Required query parameter 'distance' is not present."
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -461,7 +467,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
     }
 
@@ -687,7 +695,9 @@ class SearchControllerTest {
                                 "status": 400,
                                 "detail": "Required query parameter 'lowerLimit' is not present."
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -711,7 +721,9 @@ class SearchControllerTest {
                                 "status": 400,
                                 "detail": "Required query parameter 'upperLimit' is not present."
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -744,7 +756,9 @@ class SearchControllerTest {
                             		}
                             	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -777,7 +791,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -810,7 +826,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -843,7 +861,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
     }
 
