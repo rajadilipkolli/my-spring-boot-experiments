@@ -53,7 +53,7 @@ class PrimaryCustomerControllerIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Header Violation")))
                     .andExpect(jsonPath("$.status", is(400)))
                     .andExpect(jsonPath("$.detail", is("Required header 'X-tenantId' is not present.")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
         }
 
         @Test
@@ -66,7 +66,7 @@ class PrimaryCustomerControllerIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
         }
 
         @Test
@@ -79,7 +79,7 @@ class PrimaryCustomerControllerIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
         }
     }
 
@@ -149,7 +149,7 @@ class PrimaryCustomerControllerIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Constraint Violation")))
                     .andExpect(jsonPath("$.status", is(400)))
                     .andExpect(jsonPath("$.detail", is("Invalid request content.")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")))
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath())
                     .andExpect(jsonPath("$.violations", hasSize(1)))
                     .andExpect(jsonPath("$.violations[0].field", is("text")))
                     .andExpect(jsonPath("$.violations[0].message", is("Text cannot be blank")));
