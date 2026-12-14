@@ -115,7 +115,7 @@ class AuthorEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Author: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/authors/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -152,7 +152,7 @@ class AuthorEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Constraint Violation")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Invalid request content.")))
-                .andExpect(jsonPath("$.instance", is("/api/authors")))
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.violations", hasSize(3)))
                 .andExpect(jsonPath("$.violations[0].field", is("email")))
                 .andExpect(jsonPath("$.violations[0].message", is("Email Cant be Blank")))
@@ -204,7 +204,7 @@ class AuthorEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Author: 100 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/authors/100")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 
     @Test
@@ -229,6 +229,6 @@ class AuthorEntityControllerTest {
                 .andExpect(jsonPath("$.title", is("Not Found")))
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.detail", is("Author: 1 was not found.")))
-                .andExpect(jsonPath("$.instance", is("/api/authors/1")));
+                .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
     }
 }

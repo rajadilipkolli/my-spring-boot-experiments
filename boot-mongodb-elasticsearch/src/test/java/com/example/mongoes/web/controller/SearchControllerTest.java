@@ -221,8 +221,8 @@ class SearchControllerTest {
         @Test
         void whenValidSearchParameters_thenOk() {
             given(
-                    searchService.aggregateSearch(
-                            "test", List.of("name"), "DESC", 10, 0, "restaurant_id"))
+                            searchService.aggregateSearch(
+                                    "test", List.of("name"), "DESC", 10, 0, "restaurant_id"))
                     .willReturn(
                             Mono.just(
                                     new SearchPageResponse<>(
@@ -312,10 +312,10 @@ class SearchControllerTest {
 
         @ParameterizedTest
         @CsvSource({
-                "-91.0, -74.0060, searchRestaurantsWithInRange.lat, -91.0, Latitude must be greater than or equal to -90",
-                "91.0, -74.0060, searchRestaurantsWithInRange.lat, 91.0, Latitude must be less than or equal to 90",
-                "40.7128, -181.0, searchRestaurantsWithInRange.lon, -181.0, Longitude must be greater than or equal to -180",
-                "40.7128, 181.0, searchRestaurantsWithInRange.lon, 181.0, Longitude must be less than or equal to 180"
+            "-91.0, -74.0060, searchRestaurantsWithInRange.lat, -91.0, Latitude must be greater than or equal to -90",
+            "91.0, -74.0060, searchRestaurantsWithInRange.lat, 91.0, Latitude must be less than or equal to 90",
+            "40.7128, -181.0, searchRestaurantsWithInRange.lon, -181.0, Longitude must be greater than or equal to -180",
+            "40.7128, 181.0, searchRestaurantsWithInRange.lon, 181.0, Longitude must be less than or equal to 180"
         })
         @DisplayName("Should return 400 when coordinates are out of range")
         void whenCoordinatesOutOfRange_thenReturns400(
@@ -1017,8 +1017,8 @@ class SearchControllerTest {
         @Test
         void whenValidParameters_thenReturns200() {
             given(
-                    searchService.searchSimpleQueryForBoroughAndCuisine(
-                            "Manhattan AND Italian", 0, 10))
+                            searchService.searchSimpleQueryForBoroughAndCuisine(
+                                    "Manhattan AND Italian", 0, 10))
                     .willReturn(Mono.empty());
 
             webTestClient
