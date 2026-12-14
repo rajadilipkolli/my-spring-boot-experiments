@@ -34,7 +34,6 @@ public class TenantInterceptor implements HandlerInterceptor {
                     HttpStatus.BAD_REQUEST, "Required parameter 'tenant' is not present.");
             problemDetail.setType(URI.create("https://multitenancy.com/errors/validation-error"));
             problemDetail.setTitle("Validation Error");
-            problemDetail.setInstance(URI.create(request.getRequestURI()));
 
             response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

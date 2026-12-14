@@ -119,7 +119,7 @@ class CustomerControllerIT extends AbstractIntegrationTest {
                     assertThat(problemDetail.getTitle()).isEqualTo("Constraint Violation");
                     assertThat(problemDetail.getStatus()).isEqualTo(400);
                     assertThat(problemDetail.getDetail()).isEqualTo("Invalid request content.");
-                    assertThat(problemDetail.getInstance()).isEqualTo(URI.create("/api/customers"));
+                    assertThat(problemDetail.getInstance()).isNull();
                     assertThat(problemDetail.getProperties())
                             .containsKey("violations")
                             .extracting("violations")

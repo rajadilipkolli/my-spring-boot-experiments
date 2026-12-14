@@ -36,7 +36,6 @@ public class TenantFilter extends OncePerRequestFilter {
             if (!StringUtils.hasText(tenant)) {
                 writeProblem(
                         response,
-                        request.getRequestURI(),
                         HttpStatus.BAD_REQUEST,
                         "Validation Error",
                         "Required parameter 'tenant' is not present.",
@@ -46,7 +45,6 @@ public class TenantFilter extends OncePerRequestFilter {
             if (!getValidTenants().contains(tenant)) {
                 writeProblem(
                         response,
-                        request.getRequestURI(),
                         HttpStatus.FORBIDDEN,
                         "Invalid Tenant",
                         "Unknown Database tenant",
@@ -67,7 +65,6 @@ public class TenantFilter extends OncePerRequestFilter {
 
     private void writeProblem(
             HttpServletResponse response,
-            String requestUri,
             HttpStatus status,
             String title,
             String detail,
@@ -76,7 +73,6 @@ public class TenantFilter extends OncePerRequestFilter {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
         problemDetail.setType(URI.create(typeUrl));
         problemDetail.setTitle(title);
-        problemDetail.setInstance(URI.create(requestUri));
 
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setStatus(status.value());
