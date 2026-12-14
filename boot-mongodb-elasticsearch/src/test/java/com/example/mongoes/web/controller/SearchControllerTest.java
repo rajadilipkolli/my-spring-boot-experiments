@@ -221,8 +221,8 @@ class SearchControllerTest {
         @Test
         void whenValidSearchParameters_thenOk() {
             given(
-                            searchService.aggregateSearch(
-                                    "test", List.of("name"), "DESC", 10, 0, "restaurant_id"))
+                    searchService.aggregateSearch(
+                            "test", List.of("name"), "DESC", 10, 0, "restaurant_id"))
                     .willReturn(
                             Mono.just(
                                     new SearchPageResponse<>(
@@ -306,17 +306,16 @@ class SearchControllerTest {
                     "type": "https://api.mongoes.com/errors/validation-error",
                     "title": "Bad Request",
                     "status": 400,
-                    "detail": "Required query parameter '%s' is not present.",
-                    "instance": "/search/restaurant/withInRange"
+                    "detail": "Required query parameter '%s' is not present."
                 }
                 """;
 
         @ParameterizedTest
         @CsvSource({
-            "-91.0, -74.0060, searchRestaurantsWithInRange.lat, -91.0, Latitude must be greater than or equal to -90",
-            "91.0, -74.0060, searchRestaurantsWithInRange.lat, 91.0, Latitude must be less than or equal to 90",
-            "40.7128, -181.0, searchRestaurantsWithInRange.lon, -181.0, Longitude must be greater than or equal to -180",
-            "40.7128, 181.0, searchRestaurantsWithInRange.lon, 181.0, Longitude must be less than or equal to 180"
+                "-91.0, -74.0060, searchRestaurantsWithInRange.lat, -91.0, Latitude must be greater than or equal to -90",
+                "91.0, -74.0060, searchRestaurantsWithInRange.lat, 91.0, Latitude must be less than or equal to 90",
+                "40.7128, -181.0, searchRestaurantsWithInRange.lon, -181.0, Longitude must be greater than or equal to -180",
+                "40.7128, 181.0, searchRestaurantsWithInRange.lon, 181.0, Longitude must be less than or equal to 180"
         })
         @DisplayName("Should return 400 when coordinates are out of range")
         void whenCoordinatesOutOfRange_thenReturns400(
@@ -348,7 +347,7 @@ class SearchControllerTest {
                     .jsonPath("$.detail")
                     .isEqualTo("Validation failed")
                     .jsonPath("$.instance")
-                    .isEqualTo("/search/restaurant/withInRange")
+                    .doesNotExist()
                     .jsonPath("$.violations[0].object")
                     .isEqualTo("SearchController")
                     .jsonPath("$.violations[0].field")
@@ -424,8 +423,7 @@ class SearchControllerTest {
                                 "type": "https://api.mongoes.com/errors/validation-error",
                                 "title": "Bad Request",
                                 "status": 400,
-                                "detail": "Required query parameter 'distance' is not present.",
-                                "instance": "/search/restaurant/withInRange"
+                                "detail": "Required query parameter 'distance' is not present."
                             }
                             """);
         }
@@ -454,7 +452,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/withInRange",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -688,8 +685,7 @@ class SearchControllerTest {
                                 "type": "https://api.mongoes.com/errors/validation-error",
                                 "title": "Bad Request",
                                 "status": 400,
-                                "detail": "Required query parameter 'lowerLimit' is not present.",
-                                "instance": "/search/restaurant/range"
+                                "detail": "Required query parameter 'lowerLimit' is not present."
                             }
                             """);
         }
@@ -713,8 +709,7 @@ class SearchControllerTest {
                                 "type": "https://api.mongoes.com/errors/validation-error",
                                 "title": "Bad Request",
                                 "status": 400,
-                                "detail": "Required query parameter 'upperLimit' is not present.",
-                                "instance": "/search/restaurant/range"
+                                "detail": "Required query parameter 'upperLimit' is not present."
                             }
                             """);
         }
@@ -740,7 +735,6 @@ class SearchControllerTest {
                             	"title": "Constraint Violation",
                             	"status": 400,
                             	"detail": "Validation failed",
-                            	"instance": "/search/restaurant/range",
                             	"violations": [
                             		{
                             			"object": "SearchController",
@@ -774,7 +768,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/range",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -808,7 +801,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/range",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -842,7 +834,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/range",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -1026,8 +1017,8 @@ class SearchControllerTest {
         @Test
         void whenValidParameters_thenReturns200() {
             given(
-                            searchService.searchSimpleQueryForBoroughAndCuisine(
-                                    "Manhattan AND Italian", 0, 10))
+                    searchService.searchSimpleQueryForBoroughAndCuisine(
+                            "Manhattan AND Italian", 0, 10))
                     .willReturn(Mono.empty());
 
             webTestClient

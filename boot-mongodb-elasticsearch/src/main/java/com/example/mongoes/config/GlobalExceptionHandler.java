@@ -33,8 +33,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(RestaurantNotFoundException.class)
-    Mono<@NonNull ProblemDetail> handleRestaurantNotFoundException(
-            RestaurantNotFoundException ex) {
+    Mono<@NonNull ProblemDetail> handleRestaurantNotFoundException(RestaurantNotFoundException ex) {
         ProblemDetail problemDetail =
                 ProblemDetail.forStatusAndDetail(ex.getHttpStatus(), ex.getMessage());
         problemDetail.setType(URI.create("https://api.mongoes.com/errors/restaurant-not-found"));
