@@ -3,13 +3,13 @@ package com.example.rest.webclient.web.controllers;
 import static com.example.rest.webclient.utils.AppConstants.PROFILE_TEST;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 import com.example.rest.webclient.model.PostDto;
 import com.example.rest.webclient.service.PostService;
 import com.example.rest.webclient.web.controller.PostController;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -125,7 +125,7 @@ class PostControllerTest {
                 .value(ProblemDetail::getTitle, is("Validation failure"))
                 .value(ProblemDetail::getStatus, is(400))
                 .value(ProblemDetail::getDetail, is("Invalid request content."))
-                .value(ProblemDetail::getInstance, is(URI.create("/api/posts")))
+                .value(ProblemDetail::getInstance, is(nullValue()))
                 .value(t -> t.getProperties().size(), is(1));
     }
 

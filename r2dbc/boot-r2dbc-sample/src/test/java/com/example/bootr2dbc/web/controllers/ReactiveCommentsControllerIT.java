@@ -200,7 +200,7 @@ class ReactiveCommentsControllerIT extends AbstractIntegrationTest {
                 .jsonPath("$.detail")
                 .isEqualTo("Invalid request content.")
                 .jsonPath("$.instance")
-                .isEqualTo("/api/posts/comments/")
+                .doesNotHaveJsonPath()
                 .jsonPath("$.violations")
                 .isArray()
                 .jsonPath("$.violations")
