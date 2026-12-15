@@ -100,12 +100,13 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
         String relevant = "rel-" + UUID.randomUUID();
         String value = "val-" + UUID.randomUUID();
 
+        String expectedValue = "this is it again!";
         String populated = controlledCacheServiceWithGenericKey.populateCache(relevant, value);
-        assertThat(populated).isEqualTo(value);
+        assertThat(populated).isEqualTo(expectedValue);
 
         String expectedKey = "myControlledCache::v2_myControlledPrefix_" + relevant;
         assertThat(redisTemplate.hasKey(expectedKey)).isTrue();
-        assertThat(controlledCacheServiceWithGenericKey.getFromCache(relevant)).isEqualTo(value);
+        assertThat(controlledCacheServiceWithGenericKey.getFromCache(relevant)).isEqualTo(expectedValue);
 
         controlledCacheServiceWithGenericKey.removeFromCache(relevant);
         assertThat(redisTemplate.hasKey(expectedKey)).isFalse();

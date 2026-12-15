@@ -93,7 +93,7 @@ Unlike **Spring Cache** (which caches method return values by key with TTLs), **
 - **Derived queries on `@Indexed` fields** (`ActorRepository`):
   - `findByName(String name)`
   - `findByNameAndAge(String name, Integer age)`
-  - `deleteByName(String name)`
+  - `findAllByName(String name)`
 - **REST endpoints** (`ActorController` under `/api/actors`):
   - `GET /api/actors` — list all actors
   - `GET /api/actors/{id}` — get an actor by ID
