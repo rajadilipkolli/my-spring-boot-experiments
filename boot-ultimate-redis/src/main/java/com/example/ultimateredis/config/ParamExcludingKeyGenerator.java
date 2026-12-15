@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import org.springframework.cache.interceptor.KeyGenerator;
+import org.springframework.cache.interceptor.SimpleKey;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
 
@@ -26,14 +27,15 @@ public class ParamExcludingKeyGenerator implements KeyGenerator {
     @Override
     public Object generate(Object target, Method method, Object... params) {
         String[] paramNames = parameterNameDiscoverer.getParameterNames(method);
-        List<String> includedValues = new ArrayList<>();
+        List<Object> includedValues = new ArrayList<>();
         for (int i = 0; i < params.length; i++) {
             String paramName = (paramNames != null && i < paramNames.length) ? paramNames[i] : null;
             if (!isExcluded(paramName)) {
-                includedValues.add(String.valueOf(params[i]));
+                includedValues.add(params[i]);
             }
         }
-        return target.getClass().getSimpleName() + "_" + method.getName() + "_" + String.join("_", includedValues);
+        return target.getClass().getSimpleName() + "_" + method.getName() + "_"
+                + new SimpleKey(includedValues.toArray());
     }
 
     private boolean isExcluded(String paramName) {

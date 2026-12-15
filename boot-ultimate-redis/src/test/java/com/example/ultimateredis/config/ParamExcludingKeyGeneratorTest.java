@@ -6,6 +6,7 @@ import com.example.ultimateredis.service.CacheServiceWithCustomKey;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import org.junit.jupiter.api.Test;
+import org.springframework.cache.interceptor.SimpleKey;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
 
@@ -28,7 +29,7 @@ class ParamExcludingKeyGeneratorTest {
         Object key2 = keyGenerator.generate(target, method, "valueA", "track-2");
 
         assertThat(key1)
-                .isEqualTo("CacheServiceWithCustomKey_cacheWithKeyGenerator_valueA")
+                .isEqualTo("CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey("valueA"))
                 .isEqualTo(key2);
     }
 
@@ -42,7 +43,7 @@ class ParamExcludingKeyGeneratorTest {
     }
 
     @Test
-    void includesAllParametersWhenDiscovererReturnsNull() throws NoSuchMethodException {
+    void includesAllParametersWhenDiscovererReturnsNullAndAvoidsDelimiterCollisions() throws NoSuchMethodException {
         ParameterNameDiscoverer nullDiscoverer = new ParameterNameDiscoverer() {
             @Override
             public String[] getParameterNames(Method method) {
@@ -57,8 +58,11 @@ class ParamExcludingKeyGeneratorTest {
         ParamExcludingKeyGenerator fallbackGenerator = new ParamExcludingKeyGenerator(nullDiscoverer);
         Method method = CacheServiceWithCustomKey.class.getMethod("cacheWithKeyGenerator", String.class, String.class);
 
-        Object key = fallbackGenerator.generate(target, method, "valueA", "track-1");
+        Object key = fallbackGenerator.generate(target, method, "valueA", "track_1");
+        Object delimiterCollisionKey = fallbackGenerator.generate(target, method, "valueA_track", "1");
 
-        assertThat(key).isEqualTo("CacheServiceWithCustomKey_cacheWithKeyGenerator_valueA_track-1");
+        assertThat(key)
+                .isEqualTo("CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey("valueA", "track_1"));
+        assertThat(delimiterCollisionKey).isNotEqualTo(key);
     }
 }
