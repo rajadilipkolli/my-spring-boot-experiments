@@ -21,7 +21,7 @@ public class TestcontainersConfiguration {
     @Bean
     @Profile(AppConstants.PROFILE_CLUSTER)
     RedisClusterContainer redisClusterContainer() {
-        return new RedisClusterContainer(RedisClusterContainer.DEFAULT_IMAGE_NAME)
+        return new RedisClusterContainer(RedisClusterContainer.DEFAULT_IMAGE_NAME.withTag("7.2.5"))
                 .withKeyspaceNotifications()
                 .withStartupAttempts(5)
                 .withStartupTimeout(Duration.ofMinutes(4));
@@ -33,16 +33,14 @@ public class TestcontainersConfiguration {
         List<String> list = Arrays.stream(redisClusterContainer.getRedisURIs())
                 .map(u -> URI.create(u).getAuthority()) // host:port
                 .toList();
-        return registry -> {
-            registry.add("spring.data.redis.cluster.nodes", () -> list);
-        };
+        return registry -> registry.add("spring.data.redis.cluster.nodes", () -> list);
     }
 
     @Bean
     @ServiceConnection("redis")
     @Profile(AppConstants.PROFILE_NOT_CLUSTER)
     RedisContainer redisContainer() {
-        return new RedisContainer(DockerImageName.parse("redis").withTag("8.12.0-alpine"));
+        return new RedisContainer(DockerImageName.parse("redis").withTag("8.12.2-alpine"));
     }
 
     @Bean
