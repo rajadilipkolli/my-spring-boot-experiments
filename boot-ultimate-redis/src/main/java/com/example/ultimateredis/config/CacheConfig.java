@@ -14,6 +14,7 @@ import org.springframework.cache.Cache;
 import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.interceptor.CacheErrorHandler;
+import org.springframework.cache.interceptor.KeyGenerator;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -71,6 +72,11 @@ public class CacheConfig implements CachingConfigurer {
             RedisProperties redisProperties) {
         return clientConfigurationBuilder ->
                 clientConfigurationBuilder.readFrom(ReadFrom.valueOf(redisProperties.getReadFrom()));
+    }
+
+    @Bean("paramExcludingKeyGenerator")
+    public KeyGenerator paramExcludingKeyGenerator() {
+        return new ParamExcludingKeyGenerator();
     }
 
     @Bean
