@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.cache.interceptor.SimpleKey;
 import org.springframework.data.redis.cache.RedisCache;
 
 class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
@@ -35,7 +36,7 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
         assertThat(second).isEqualTo(first);
         assertThat(myCache.getStatistics().getHits()).isEqualTo(hitsBefore + 1);
 
-        String expectedKey = "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + relevant;
+        String expectedKey = "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey(relevant);
         Set<String> keys = redisTemplate.keys("myCache::*");
         assertThat(keys).containsExactly(expectedKey);
     }
@@ -78,8 +79,8 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
         Set<String> keys = redisTemplate.keys("myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_*");
         assertThat(keys)
                 .containsExactlyInAnyOrder(
-                        "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + valueA,
-                        "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + valueB);
+                        "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey(valueA),
+                        "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey(valueB));
     }
 
     @Test
