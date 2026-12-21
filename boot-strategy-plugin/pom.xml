@@ -14,7 +14,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <spring.plugin.version>4.2.1</spring.plugin.version>
+        <spring.plugin.version>4.2.0</spring.plugin.version>
         <springdoc-openapi.version>3.3.0</springdoc-openapi.version>
 
         <project.testresult.directory>${project.build.directory}/test-results</project.testresult.directory>
