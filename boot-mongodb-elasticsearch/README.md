@@ -6,7 +6,7 @@ A reactive Spring Boot application demonstrating seamless integration between Mo
 
 ## Highlights
 
-- **Reactive Streams Approach**: Uses Spring Data’s reactive driver for both MongoDB and Elasticsearch.
+- **Reactive Streams Approach**: Uses Spring Data's reactive driver for both MongoDB and Elasticsearch.
 - **Advanced Queries**: Demonstrates geospatial searches, text-indexed searches, and filtering in near real-time.
 - **Scalable Architecture**: Docker-compose-based environment for local testing.
 
@@ -149,7 +149,7 @@ flowchart LR
 ### Prerequisites
 - JDK 25+
 - Docker and Docker Compose
-- Maven 3.9+
+- Maven 3.10+
 
 ---
 
@@ -178,12 +178,38 @@ docker compose -f docker/docker-compose.yml up -d
 ## Monitoring
 - Actuator: http://localhost:8080/actuator
 - Prometheus: http://localhost:9090
-- Grafana: http://localhost:3000 (admin/admin)
 
 ## Development Tools
-- Kibana: http://localhost:5601/app/kibana#/dev_tools/console?_g=()
+- Kibana (Dev Tools Console): http://localhost:15601/app/dev_tools#/console
+- Kibana (Home): http://localhost:15601/app/home
 - Elasticsearch: http://localhost:9200
 - Mongo Express: http://localhost:8081
+
+### Accessing Data & Logs in Kibana (9.x)
+> Note: Port `15601` is used because Windows may reserve `5601` in its excluded TCP port range.
+
+1. **Dev Tools Console (run Elasticsearch queries):**
+   - Open http://localhost:15601/app/dev_tools#/console (or click the menu **☰** → **Management** → **Dev Tools**).
+   - Run queries like:
+     ```
+     GET _cat/indices?v
+     GET /restaurant/_count
+     GET /restaurant/_search
+     GET /restaurant/_mapping
+     ```
+2. **Discover (browse application logs & indexed documents):**
+   - Open http://localhost:15601/app/discover#/ (or click the menu **☰** → **Analytics** → **Discover**).
+   - If shown on first load, dismiss the **Welcome to Elastic** overlay by clicking **Explore on my own**.
+   - **Important (Kibana 9.x default ES|QL mode):** By default, Discover opens in **ES|QL** mode querying `FROM logs*,-logstash*,filebeat-* | SORT @timestamp DESC`, which fails with `Unknown column [@timestamp]` because logs are stored under `boot-mongodb-elasticsearch-logs-*`.
+   - **Option A — Classic Discover (recommended):**
+     1. Click **Switch to Classic**.
+     2. In the **Data view** dropdown, select **`boot-mongodb-elasticsearch-logs`** (if it doesn't exist yet, click **Create a data view** with Name `boot-mongodb-elasticsearch-logs`, Index pattern `boot-mongodb-elasticsearch-logs-*`, Timestamp field `@timestamp`, and click **Save data view to Kibana**).
+     3. Adjust the time range (top-right, e.g., **Last 15 minutes** or wider) and click **Refresh**.
+   - **Option B — ES|QL mode:**
+     - Replace the query with:
+       ```sql
+       FROM boot-mongodb-elasticsearch-logs-* | SORT @timestamp DESC
+       ```
 
 ## Useful Elasticsearch Commands
 - Count documents: `GET /restaurant/_count`

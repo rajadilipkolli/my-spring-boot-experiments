@@ -179,7 +179,7 @@ public interface RestaurantApi {
             })
     @PutMapping("/{restaurantId}/grades")
     Mono<ResponseEntity<Restaurant>> updateGradesOfRestaurant(
-            @PathVariable Long restaurantId, @RequestBody @Valid List<GradesRequest> grades);
+            @PathVariable Long restaurantId, @RequestBody List<@Valid GradesRequest> grades);
 
     @Operation(
             summary = "Create new restaurant",
