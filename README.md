@@ -178,12 +178,22 @@ docker system prune -a -f --volumes
 
 ## Useful Git Commands
 
-Sync with remote and discard all local changes (tracked and untracked):
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae3106185a849d9124bc054a5480cf2d106c247ef90ca38afdde77d280930ee7 -->
+
+Reset local `main` to match `origin/main`. Run this only while on `main`.
+
+**Warning:** This discards local commits on `main` that are not in `origin/main`, discards tracked changes, and deletes untracked files and directories.
+
 ```shell
-git fetch origin
-git reset --hard origin/main
-git clean -fd
+test "$(git branch --show-current)" = main &&
+  git fetch origin &&
+  git reset --hard origin/main &&
+  git clean -fd
 ```
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Stash local changes and pull from remote:
 ```shell
