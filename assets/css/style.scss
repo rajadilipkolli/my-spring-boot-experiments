@@ -1,0 +1,143 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  font-size: 15.5px;
+}
+
+/* Calm ocean-slate hero header instead of bright neon green */
+.page-header {
+  background-color: #1e3a5f;
+  background-image: linear-gradient(125deg, #0f172a 0%, #1e3a5f 55%, #0f766e 100%);
+  padding: 2.75rem 2rem;
+}
+
+.project-name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.project-tagline {
+  opacity: 0.9;
+  font-weight: 400;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Comfortable, airy main container */
+.main-content {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.25rem 2rem 4rem;
+  color: #334155;
+}
+
+.main-content h1,
+.main-content h2,
+.main-content h3 {
+  color: #0f172a;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.main-content h2 {
+  margin-top: 2.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.main-content h3 {
+  margin-top: 1.75rem;
+}
+
+/* Soft teal links */
+.main-content a {
+  color: #0f766e;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.main-content a:hover {
+  color: #115e59;
+  text-decoration: underline;
+}
+
+/* Subtle horizontal dividers */
+.main-content hr {
+  height: 1px;
+  margin: 2.25rem 0;
+  background-color: #e2e8f0;
+  border: 0;
+}
+
+/* Clean, soothing card-like tables */
+.main-content table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  margin: 1.25rem 0 1.75rem;
+  font-size: 0.94rem;
+}
+
+.main-content table th {
+  background-color: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.main-content table td {
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: top;
+}
+
+.main-content table tr:last-child td {
+  border-bottom: 0;
+}
+
+.main-content table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Gentle pill styling for inline code tags */
+.main-content code {
+  background-color: #f1f5f9;
+  color: #0f766e;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+/* Subtle footer */
+.site-footer {
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.88rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+}
