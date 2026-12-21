@@ -74,7 +74,7 @@ services:
       - "9300:9300"
     volumes:
       - esdata:/usr/share/elasticsearch/data
-      - ./elk/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
+      - ../config/elk/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
 
   kibana:
     image: docker.elastic.co/kibana/kibana:9.6.0
@@ -85,7 +85,7 @@ services:
       - mongoCluster
     environment:
       - ELASTICSEARCH_URL=http://elasticsearch:9200
-      - ./elk/kibana.yml:/usr/share/kibana/config/kibana.yml
+      - ../config/elk/kibana.yml:/usr/share/kibana/config/kibana.yml
     links:
       - elasticsearch
 
