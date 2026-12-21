@@ -4,6 +4,8 @@
 
 A collection of focused sample projects and experiments showcasing Spring Boot integrations, architecture patterns, and best practices—each in its own standalone module.
 
+🌐 **Browse the full catalog on GitHub Pages:** [https://rajadilipkolli.github.io/my-spring-boot-experiments/](https://rajadilipkolli.github.io/my-spring-boot-experiments/)
+
 ---
 
 ## Table of Contents
