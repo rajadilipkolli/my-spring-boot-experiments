@@ -1,5 +1,6 @@
 package com.example.ultimatepostgres.service;
 
+import java.nio.charset.StandardCharsets;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -14,7 +15,7 @@ public class PubSubPublisher {
     }
 
     public void publish(String message) {
-        if (message != null && message.getBytes(java.nio.charset.StandardCharsets.UTF_8).length >= 8000) {
+        if (message != null && message.getBytes(StandardCharsets.UTF_8).length >= 8000) {
             throw new IllegalArgumentException("Payload size must be less than 8000 bytes");
         }
         jdbcTemplate.queryForObject("SELECT pg_notify(?, ?)", String.class, CHANNEL, message);

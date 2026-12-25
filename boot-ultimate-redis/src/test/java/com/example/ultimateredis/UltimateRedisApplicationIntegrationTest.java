@@ -203,8 +203,9 @@ class UltimateRedisApplicationIntegrationTest extends AbstractIntegrationTest {
     void redisRateLimiter_tokenBucket_shouldAllowBursts() {
         // Arrange
         String key = "token-bucket-test";
-        double rate = 10.0; // 10 tokens per second
-        int capacity = 20; // Burst of 20
+        // Use a low rate so replenishment requires >1 second, preventing timing-related flakiness
+        double rate = 1.0; // 1 token per second
+        int capacity = 5; // Burst of 5
 
         // Act & Assert - first burst request allowed (consume all tokens)
         for (int i = 0; i < capacity; i++) {

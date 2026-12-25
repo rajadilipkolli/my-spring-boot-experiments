@@ -43,6 +43,18 @@ public class Initializer implements CommandLineRunner {
                 cacheService.cacheThis("AnotherParam", UUID.randomUUID().toString());
         log.info("Fourth: {}", fourthString);
 
+        String singleFirst = cacheService.cacheWithSingleKey("singleParam1");
+        log.info("Single First: {}", singleFirst);
+        String singleSecond = cacheService.cacheWithSingleKey("singleParam1");
+        log.info("Single Second: {}", singleSecond);
+
+        String keyGenFirst = cacheService.cacheWithKeyGenerator(
+                "keyGenParam1", UUID.randomUUID().toString());
+        log.info("KeyGen First: {}", keyGenFirst);
+        String keyGenSecond = cacheService.cacheWithKeyGenerator(
+                "keyGenParam1", UUID.randomUUID().toString());
+        log.info("KeyGen Second: {}", keyGenSecond);
+
         log.info("Starting controlled cache: -----------");
         String controlledFirst = getFromControlledCache("first");
         log.info("Controlled First: {}", controlledFirst);

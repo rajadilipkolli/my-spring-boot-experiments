@@ -78,6 +78,29 @@ keys *
 * Performance metrics via Micrometer
 * Health monitoring and status checks
 
+## Spring Cache
+
+- Uses `@Cacheable`, `@CachePut`, and `@CacheEvict` with Redis as the backing store.
+- `CacheServiceWithCustomKey` demonstrates:
+  - `v2_myPrefix_<relevant>` using SpEL key expressions.
+  - `v3_singleParam_<relevant>` (`cacheWithSingleKey`) for single-parameter SpEL key generation.
+  - `paramExcludingKeyGenerator` (`cacheWithKeyGenerator`), a custom `KeyGenerator` bean that excludes parameters whose names contain `"tracking"`, `"correlation"`, or `"unrelevant"` (case-insensitive), producing keys such as `myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_<relevant>`.
+
+## Spring Data Redis Repository
+
+Unlike **Spring Cache** (which caches method return values by key with TTLs), **Spring Data Redis Repositories** persist domain entities as Redis hashes using `CrudRepository` on `@RedisHash` entities (`Actor`):
+
+- **Derived queries on `@Indexed` fields** (`ActorRepository`):
+  - `findByName(String name)`
+  - `findByNameAndAge(String name, Integer age)`
+  - `findAllByName(String name)`
+- **REST endpoints** (`ActorController` under `/api/actors`):
+  - `GET /api/actors` — list all actors
+  - `GET /api/actors/{id}` — get an actor by ID
+  - `POST /api/actors` — create a new actor
+  - `PUT /api/actors/{id}` — update an existing actor
+  - `DELETE /api/actors/{id}` — delete an actor by ID
+
 ## Redis Sentinel
 
 **What is Redis Sentinel?**

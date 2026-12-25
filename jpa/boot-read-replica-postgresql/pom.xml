@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath /> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.example.demo</groupId>
@@ -17,7 +17,7 @@
     <properties>
         <java.version>25</java.version>
         <spotless.version>3.12.0</spotless.version>
-        <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
+        <springdoc-openapi.version>3.3.0</springdoc-openapi.version>
         <datasource-micrometer-boot.version>2.3.1</datasource-micrometer-boot.version>
 
         <project.testresult.directory>${project.build.directory}/test-results</project.testresult.directory>
@@ -163,6 +163,9 @@
                 <version>${spotless.version}</version>
                 <configuration>
                     <java>
+                        <shortenFullyQualifiedTypes/>
+                        <expandWildcardImports />
+                        <forbidWildcardImports />
                         <googleJavaFormat>
                             <version>2.0.0</version>
                             <style>AOSP</style>

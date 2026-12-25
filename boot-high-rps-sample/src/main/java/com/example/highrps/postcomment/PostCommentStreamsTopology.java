@@ -6,10 +6,12 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import org.apache.kafka.common.serialization.Serde;
 import org.apache.kafka.common.serialization.Serdes;
+import org.apache.kafka.common.utils.Bytes;
 import org.apache.kafka.streams.StreamsBuilder;
 import org.apache.kafka.streams.kstream.Consumed;
 import org.apache.kafka.streams.kstream.KTable;
 import org.apache.kafka.streams.kstream.Materialized;
+import org.apache.kafka.streams.state.KeyValueStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -81,13 +83,10 @@ public class PostCommentStreamsTopology {
                     return new PostCommentRequest(
                             commentId, postId, title, content, published, publishedAt, createdAt, modifiedAt);
                 })
-                .toTable(Materialized
-                        .<String, PostCommentRequest,
-                                org.apache.kafka.streams.state.KeyValueStore<
-                                        org.apache.kafka.common.utils.Bytes, byte[]>>
-                                as("post-comments-store")
-                        .withKeySerde(Serdes.String())
-                        .withValueSerde(postCommentSerde));
+                .toTable(
+                        Materialized.<String, PostCommentRequest, KeyValueStore<Bytes, byte[]>>as("post-comments-store")
+                                .withKeySerde(Serdes.String())
+                                .withValueSerde(postCommentSerde));
 
         log.info("Comments KTable materialized as 'post-comments-store'");
         return table;

@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.example.jooq.r2dbc</groupId>
@@ -19,13 +19,13 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <java.version>25</java.version>
-        <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
+        <springdoc-openapi.version>3.3.0</springdoc-openapi.version>
         <testcontainers-jooq-codegen-maven-plugin.version>0.0.4</testcontainers-jooq-codegen-maven-plugin.version>
 
         <project.testresult.directory>${project.build.directory}/test-results</project.testresult.directory>
         <spotless.version>3.12.0</spotless.version>
-        <dependency-check-maven.version>13.0.0</dependency-check-maven.version>
-        <properties-maven-plugin.version>1.4.0</properties-maven-plugin.version>
+        <dependency-check-maven.version>13.1.0</dependency-check-maven.version>
+        <properties-maven-plugin.version>1.5.0</properties-maven-plugin.version>
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <jacoco.minimum.coverage>0.80</jacoco.minimum.coverage>
@@ -323,6 +323,9 @@
                 <version>${spotless.version}</version>
                 <configuration>
                     <java>
+                        <shortenFullyQualifiedTypes/>
+                        <expandWildcardImports />
+                        <forbidWildcardImports />
                         <googleJavaFormat>
                             <version>2.0.0</version>
                             <style>AOSP</style>

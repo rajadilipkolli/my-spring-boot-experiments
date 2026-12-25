@@ -24,8 +24,8 @@ jobs:
       has_modules: ${{ steps.plan.outputs.has_test }}
       paths: ${{ steps.plan.outputs.paths }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: Continuous-Actions/dynamic-monorepo@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+      - uses: Continuous-Actions/dynamic-monorepo@77762731c30b63136a6cd3b37e854a75febb7eeb #v1
         id: plan
 
   build:

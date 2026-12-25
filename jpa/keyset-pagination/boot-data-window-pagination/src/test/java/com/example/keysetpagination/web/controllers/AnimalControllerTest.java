@@ -128,7 +128,7 @@ class AnimalControllerTest {
                 .andExpect(jsonPath("$.title", is("Constraint Violation")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail").value("searchAnimals.pageSize: must be greater than or equal to 1"))
-                .andExpect(jsonPath("$.instance", is("/api/animals/search")))
+                .andExpect(jsonPath("$.instance").doesNotExist())
                 .andExpect(jsonPath("$.errorCategory", is("Validation")))
                 .andExpect(jsonPath("$.timestamp", notNullValue()));
     }
@@ -147,7 +147,7 @@ class AnimalControllerTest {
                 .andExpect(jsonPath("$.title", is("Constraint Violation")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail").value("searchAnimals.pageSize: must be less than or equal to 100"))
-                .andExpect(jsonPath("$.instance", is("/api/animals/search")))
+                .andExpect(jsonPath("$.instance").doesNotExist())
                 .andExpect(jsonPath("$.errorCategory", is("Validation")))
                 .andExpect(jsonPath("$.timestamp", notNullValue()));
     }
@@ -222,7 +222,7 @@ class AnimalControllerTest {
                 .andExpect(jsonPath("$.title", is("Constraint Violation")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Invalid request content.")))
-                .andExpect(jsonPath("$.instance", is("/api/animals")))
+                .andExpect(jsonPath("$.instance").doesNotExist())
                 .andExpect(jsonPath("$.violations", hasSize(2)))
                 .andExpect(jsonPath("$.violations[0].field", is("name")))
                 .andExpect(jsonPath("$.violations[0].message", is("Name cannot be blank")))

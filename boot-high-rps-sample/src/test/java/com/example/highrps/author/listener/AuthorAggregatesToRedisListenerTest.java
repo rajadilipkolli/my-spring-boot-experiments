@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import com.example.highrps.author.domain.AuthorRedis;
 import com.example.highrps.author.domain.AuthorRedisRepository;
 import com.example.highrps.author.dto.AuthorRequest;
+import com.example.highrps.shared.config.AppProperties;
 import com.example.highrps.shared.redis.DeletionMarkerHandler;
 import java.time.LocalDateTime;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -40,8 +41,7 @@ class AuthorAggregatesToRedisListenerTest {
         jsonMapper = JsonMapper.builder().build();
         authorRedisRepository = mock(AuthorRedisRepository.class);
         deletionMarkerHandler = mock(DeletionMarkerHandler.class);
-        com.example.highrps.shared.config.AppProperties appProperties =
-                new com.example.highrps.shared.config.AppProperties();
+        AppProperties appProperties = new AppProperties();
         appProperties.getBatch().setQueueKey("events:queue");
         listener = new AuthorAggregatesToRedisListener(
                 redisTemplate, jsonMapper, appProperties, authorRedisRepository, deletionMarkerHandler);

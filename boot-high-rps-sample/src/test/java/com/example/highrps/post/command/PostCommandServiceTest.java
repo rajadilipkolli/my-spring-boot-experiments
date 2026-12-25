@@ -24,6 +24,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -38,6 +39,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -190,8 +192,7 @@ class PostCommandServiceTest {
         given(redisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .willReturn(true);
-        CompletableFuture<org.springframework.kafka.support.SendResult<String, Object>> pendingSend =
-                new CompletableFuture<>();
+        CompletableFuture<SendResult<String, Object>> pendingSend = new CompletableFuture<>();
         given(kafkaTemplate.send(anyString(), anyString(), any())).willReturn(pendingSend);
 
         AppProperties pendingAppProperties = new AppProperties();
@@ -207,7 +208,7 @@ class PostCommandServiceTest {
                 pendingAppProperties);
 
         assertThatThrownBy(() -> pendingPostCommandService.createPost(command).join())
-                .isInstanceOf(java.util.concurrent.CompletionException.class);
+                .isInstanceOf(CompletionException.class);
 
         verify(redisTemplate, never()).delete(anyString());
     }

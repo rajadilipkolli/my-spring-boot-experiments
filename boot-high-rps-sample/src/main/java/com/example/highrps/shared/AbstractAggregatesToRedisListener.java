@@ -1,6 +1,7 @@
 package com.example.highrps.shared;
 
 import com.example.highrps.shared.redis.DeletionMarkerHandler;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -148,7 +149,7 @@ public abstract class AbstractAggregatesToRedisListener<T> {
             // Enqueue payload for asynchronous DB writes
             try {
                 String jsonString = prepareEnqueuePayload(node, payload);
-                redis.opsForStream().add(queueKey, java.util.Collections.singletonMap("payload", jsonString));
+                redis.opsForStream().add(queueKey, Collections.singletonMap("payload", jsonString));
                 if (ack != null) ack.acknowledge();
             } catch (Exception e) {
                 log.error("Failed to enqueue payload for DB write, cacheKey: {}, may lose durability", key, e);
@@ -182,7 +183,7 @@ public abstract class AbstractAggregatesToRedisListener<T> {
             deletionMarkerHandler.markDeleted(getMarkerType(), cacheKey);
             String tombstoneJson = jsonMapper.writeValueAsString(Map.of(
                     getDeletionIdentifierField(), repositoryKey, "__deleted", true, "__entity", getEntityType()));
-            redis.opsForStream().add(queueKey, java.util.Collections.singletonMap("payload", tombstoneJson));
+            redis.opsForStream().add(queueKey, Collections.singletonMap("payload", tombstoneJson));
         } catch (Exception e) {
             log.error("Failed to enqueue tombstone marker for key: {}, may lose durability", markerKey, e);
             throw new IllegalStateException("Failed to enqueue tombstone marker for key=" + markerKey, e);

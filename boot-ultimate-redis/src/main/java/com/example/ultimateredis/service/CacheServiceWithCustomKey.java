@@ -17,6 +17,18 @@ public class CacheServiceWithCustomKey {
         return "this Is it";
     }
 
+    @Cacheable(cacheNames = "myCache", key = "'v3_singleParam_'.concat(#relevant)")
+    public String cacheWithSingleKey(String relevant) {
+        log.info("Returning NOT from cache for single key: {}!", relevant);
+        return "singleKeyValue_" + relevant;
+    }
+
+    @Cacheable(cacheNames = "myCache", keyGenerator = "paramExcludingKeyGenerator")
+    public String cacheWithKeyGenerator(String relevant, String trackingId) {
+        log.info("Returning NOT from cache. Tracking: {}!", trackingId);
+        return "keyGeneratorValue_" + relevant;
+    }
+
     @CacheEvict(cacheNames = "myCache", key = "'v2_myPrefix_'.concat(#relevant)")
     public void forgetAboutThis(String relevant) {
         log.info("Forgetting everything about this '{}'!", relevant);

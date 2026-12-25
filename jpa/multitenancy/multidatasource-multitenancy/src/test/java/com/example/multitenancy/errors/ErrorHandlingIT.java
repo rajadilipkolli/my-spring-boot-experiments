@@ -2,8 +2,13 @@ package com.example.multitenancy.errors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.CoreMatchers.is;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.multitenancy.common.AbstractIntegrationTest;
 import com.example.multitenancy.primary.entities.PrimaryCustomer;
@@ -68,7 +73,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
 
             mockMvc.perform(get("/api/customers/secondary").header("X-tenantId", "invalid_tenant"))
                     .andExpect(status().isForbidden())
@@ -77,7 +82,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/secondary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
         }
 
         @Test
@@ -91,7 +96,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/primary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
 
             mockMvc.perform(get("/api/customers/secondary").header("X-tenantId", ""))
                     .andExpect(status().isForbidden())
@@ -100,7 +105,7 @@ class ErrorHandlingIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.title", is("Invalid Tenant")))
                     .andExpect(jsonPath("$.status", is(403)))
                     .andExpect(jsonPath("$.detail", is("Unknown Database tenant")))
-                    .andExpect(jsonPath("$.instance", is("/api/customers/secondary")));
+                    .andExpect(jsonPath("$.instance").doesNotHaveJsonPath());
         }
     }
 

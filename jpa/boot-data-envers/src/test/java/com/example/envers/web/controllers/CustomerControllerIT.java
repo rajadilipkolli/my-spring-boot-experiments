@@ -231,8 +231,7 @@ class CustomerControllerIT extends AbstractIntegrationTest {
                     assertThat(problem.getTitle()).isEqualTo("Constraint Violation");
                     assertThat(problem.getStatus()).isEqualTo(400);
                     assertThat(problem.getDetail()).isEqualTo("Invalid request content.");
-                    assertThat(problem.getInstance()).isNotNull();
-                    assertThat(problem.getInstance()).hasToString("/api/customers");
+                    assertThat(problem.getInstance()).isNull();
 
                     @SuppressWarnings("unchecked")
                     var violations = (java.util.List<Map<String, Object>>)

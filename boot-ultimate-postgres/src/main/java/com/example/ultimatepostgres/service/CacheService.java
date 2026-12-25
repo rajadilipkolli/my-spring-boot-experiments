@@ -3,6 +3,7 @@ package com.example.ultimatepostgres.service;
 import com.example.ultimatepostgres.model.CacheEntity;
 import com.example.ultimatepostgres.repository.CacheRepository;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ public class CacheService {
         if (ttlMillis <= 0 || ttlMillis > 31536000000L) {
             throw new IllegalArgumentException("TTL must be positive and within 1 year");
         }
-        OffsetDateTime expiresAt = OffsetDateTime.now().plus(ttlMillis, java.time.temporal.ChronoUnit.MILLIS);
+        OffsetDateTime expiresAt = OffsetDateTime.now().plus(ttlMillis, ChronoUnit.MILLIS);
         cacheRepository.upsert(key, value.toString(), expiresAt);
     }
 

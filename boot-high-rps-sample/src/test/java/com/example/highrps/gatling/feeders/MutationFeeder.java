@@ -1,6 +1,6 @@
 package com.example.highrps.gatling.feeders;
 
-import static io.gatling.javaapi.core.CoreDsl.*;
+import static io.gatling.javaapi.core.CoreDsl.csv;
 
 import com.example.highrps.gatling.config.LoadTestConfig;
 import io.gatling.javaapi.core.FeederBuilder;

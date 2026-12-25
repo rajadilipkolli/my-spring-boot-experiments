@@ -1,7 +1,12 @@
 package com.example.ultimatepostgres.common;
 
 import com.example.ultimatepostgres.repository.JobQueueRepository;
-import com.example.ultimatepostgres.service.*;
+import com.example.ultimatepostgres.service.CacheCleanupTask;
+import com.example.ultimatepostgres.service.CacheService;
+import com.example.ultimatepostgres.service.JobConsumerService;
+import com.example.ultimatepostgres.service.JobProducerService;
+import com.example.ultimatepostgres.service.PubSubListener;
+import com.example.ultimatepostgres.service.PubSubPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;

@@ -25,6 +25,8 @@ import java.time.Duration;
 import java.util.List;
 import org.apache.kafka.streams.KafkaStreams;
 import org.awaitility.core.ConditionTimeoutException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.kafka.autoconfigure.KafkaConnectionDetails;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
@@ -59,7 +61,7 @@ import tools.jackson.databind.json.JsonMapper;
 @AutoConfigureMetrics
 public abstract class AbstractIntegrationTest {
 
-    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AbstractIntegrationTest.class);
+    private static final Logger log = LoggerFactory.getLogger(AbstractIntegrationTest.class);
     private static final int KAFKA_STREAMS_TIMEOUT_SECONDS = 120;
 
     @Autowired

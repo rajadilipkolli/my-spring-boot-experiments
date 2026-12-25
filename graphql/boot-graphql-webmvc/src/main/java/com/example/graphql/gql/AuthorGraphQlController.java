@@ -1,17 +1,21 @@
 package com.example.graphql.gql;
 
+import com.example.graphql.entities.PostEntity;
 import com.example.graphql.entities.TagEntity;
 import com.example.graphql.exception.AuthorNotFoundException;
 import com.example.graphql.model.request.AuthorRequest;
 import com.example.graphql.model.response.AuthorResponse;
 import com.example.graphql.model.response.PostCommentResponse;
+import com.example.graphql.model.response.PostResponse;
 import com.example.graphql.projections.PostInfo;
 import com.example.graphql.services.AuthorService;
 import com.example.graphql.services.PostCommentService;
 import com.example.graphql.services.PostService;
 import com.example.graphql.services.TagService;
+import com.example.graphql.utils.PageUtils;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -24,7 +28,7 @@ import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
-import org.springframework.graphql.data.query.ScrollSubrange;
+import org.springframework.graphql.data.pagination.Subrange;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
@@ -66,35 +70,57 @@ public class AuthorGraphQlController {
     }
 
     @BatchMapping(typeName = "Post")
-    public Map<PostInfo, List<PostCommentResponse>> comments(List<PostInfo> posts) {
+    public Map<Object, List<PostCommentResponse>> comments(List<Object> posts) {
         log.info("Fetching PostComments by PostIds");
-        List<Long> postIds = posts.stream().map(PostInfo::getId).toList();
+        List<Long> postIds = posts.stream().map(this::extractPostId).toList();
 
         var postCommentsMap = this.postCommentService.getCommentsByPostIdIn(postIds);
 
         return posts.stream()
                 .collect(Collectors.toMap(
-                        Function.identity(), post -> postCommentsMap.getOrDefault(post.getId(), new ArrayList<>())));
+                        Function.identity(),
+                        post -> postCommentsMap.getOrDefault(extractPostId(post), new ArrayList<>())));
     }
 
     @BatchMapping(typeName = "Post")
-    public Map<PostInfo, List<TagEntity>> tags(List<PostInfo> posts) {
+    public Map<Object, List<?>> tags(List<Object> posts) {
         log.info("Fetching Tags by PostIds");
-        List<Long> postIds = posts.stream().map(PostInfo::getId).toList();
+        Map<Object, List<?>> result = new HashMap<>();
+        List<Object> postsToFetch = new ArrayList<>();
+        for (Object post : posts) {
+            if (post instanceof PostResponse postResponse && postResponse.tags() != null) {
+                result.put(post, postResponse.tags());
+            } else {
+                postsToFetch.add(post);
+            }
+        }
+        if (!postsToFetch.isEmpty()) {
+            List<Long> postIds = postsToFetch.stream().map(this::extractPostId).toList();
+            Map<Long, List<TagEntity>> tagsMap = this.tagService.getTagsByPostIdIn(postIds);
+            for (Object post : postsToFetch) {
+                result.put(post, tagsMap.getOrDefault(extractPostId(post), new ArrayList<>()));
+            }
+        }
+        return result;
+    }
 
-        var postCommentsMap = this.tagService.getTagsByPostIdIn(postIds);
-
-        return posts.stream()
-                .collect(Collectors.toMap(
-                        Function.identity(), post -> postCommentsMap.getOrDefault(post.getId(), new ArrayList<>())));
+    private Long extractPostId(Object post) {
+        return switch (post) {
+            case PostInfo info -> info.getId();
+            case PostResponse response -> response.id();
+            case PostEntity entity -> entity.getId();
+            default -> throw new IllegalArgumentException("Unsupported Post source type: " + post.getClass());
+        };
     }
 
     @QueryMapping
-    public Window<AuthorResponse> allAuthors(ScrollSubrange subrange) {
-        final int DEFAULT_PAGE_SIZE = 20;
-        ScrollPosition position = subrange.position().orElse(ScrollPosition.offset());
-        int count = subrange.count().orElse(DEFAULT_PAGE_SIZE);
-        return this.authorService.findAllAuthors(position, count);
+    public Window<AuthorResponse> allAuthors(Subrange<ScrollPosition> subrange) {
+        return PageUtils.scroll(subrange, this.authorService::findAllAuthors, this.authorService::countAuthors);
+    }
+
+    @QueryMapping
+    public AuthorResponse authorById(@Argument("id") Long id) {
+        return this.authorService.findAuthorById(id).orElseThrow(() -> new AuthorNotFoundException(id));
     }
 
     @QueryMapping
@@ -105,5 +131,20 @@ public class AuthorGraphQlController {
     @MutationMapping
     public AuthorResponse createAuthor(@Valid @Argument("authorInput") AuthorRequest authorRequest) {
         return this.authorService.saveAuthor(authorRequest);
+    }
+
+    @MutationMapping
+    public AuthorResponse updateAuthor(
+            @Argument("id") Long id, @Valid @Argument("authorInput") AuthorRequest authorRequest) {
+        return this.authorService.updateAuthor(authorRequest, id).orElseThrow(() -> new AuthorNotFoundException(id));
+    }
+
+    @MutationMapping
+    public boolean deleteAuthor(@Argument("id") Long id) {
+        if (!this.authorService.existsAuthorById(id)) {
+            throw new AuthorNotFoundException(id);
+        }
+        this.authorService.deleteAuthorById(id);
+        return true;
     }
 }

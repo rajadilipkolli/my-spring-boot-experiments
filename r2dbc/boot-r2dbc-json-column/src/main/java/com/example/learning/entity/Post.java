@@ -136,17 +136,17 @@ public class Post {
     }
 
     public static class Builder {
-        private java.util.UUID id;
+        private UUID id;
         private String title;
         private String content;
-        private io.r2dbc.postgresql.codec.Json metadata;
+        private Json metadata;
         private Post.Status status;
-        private java.time.LocalDateTime createdAt;
-        private java.time.LocalDateTime updatedAt;
+        private LocalDateTime createdAt;
+        private LocalDateTime updatedAt;
         private Short version;
-        private java.util.List<Comment> comments = new java.util.ArrayList<>();
+        private List<Comment> comments = new ArrayList<>();
 
-        public Builder id(java.util.UUID id) {
+        public Builder id(UUID id) {
             this.id = id;
             return this;
         }
@@ -161,7 +161,7 @@ public class Post {
             return this;
         }
 
-        public Builder metadata(io.r2dbc.postgresql.codec.Json metadata) {
+        public Builder metadata(Json metadata) {
             this.metadata = metadata;
             return this;
         }
@@ -171,12 +171,12 @@ public class Post {
             return this;
         }
 
-        public Builder createdAt(java.time.LocalDateTime createdAt) {
+        public Builder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
             return this;
         }
 
-        public Builder updatedAt(java.time.LocalDateTime updatedAt) {
+        public Builder updatedAt(LocalDateTime updatedAt) {
             this.updatedAt = updatedAt;
             return this;
         }
@@ -186,7 +186,7 @@ public class Post {
             return this;
         }
 
-        public Builder comments(java.util.List<Comment> comments) {
+        public Builder comments(List<Comment> comments) {
             this.comments = comments;
             return this;
         }
@@ -201,7 +201,7 @@ public class Post {
             p.createdAt = this.createdAt;
             p.updatedAt = this.updatedAt;
             p.version = this.version;
-            p.comments = this.comments != null ? this.comments : new java.util.ArrayList<>();
+            p.comments = this.comments != null ? this.comments : new ArrayList<>();
             return p;
         }
     }

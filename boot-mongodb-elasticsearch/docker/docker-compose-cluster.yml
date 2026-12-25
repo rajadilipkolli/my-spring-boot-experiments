@@ -2,7 +2,7 @@ services:
   mongo1:
     container_name: mongo1
     hostname: mongo1
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     extra_hosts:
       - "host.docker.internal:host-gateway"
       - "docker.for.win.host.internal:host-gateway"
@@ -16,7 +16,7 @@ services:
   mongo2:
     container_name: mongo2
     hostname: mongo2
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     extra_hosts:
       - "host.docker.internal:host-gateway"
       - "docker.for.win.host.internal:host-gateway"
@@ -30,7 +30,7 @@ services:
   mongo3:
     container_name: mongo3
     hostname: mongo3
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     extra_hosts:
       - "host.docker.internal:host-gateway"
       - "docker.for.win.host.internal:host-gateway"
@@ -58,7 +58,7 @@ services:
     restart: unless-stopped
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     container_name: elasticsearch
     environment:
       - discovery.type=single-node
@@ -74,10 +74,10 @@ services:
       - "9300:9300"
     volumes:
       - esdata:/usr/share/elasticsearch/data
-      - ./elk/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
+      - ../config/elk/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
 
   kibana:
-    image: docker.elastic.co/kibana/kibana:9.5.7
+    image: docker.elastic.co/kibana/kibana:9.6.0
     restart: always
     ports:
       - "5601:5601"
@@ -85,7 +85,7 @@ services:
       - mongoCluster
     environment:
       - ELASTICSEARCH_URL=http://elasticsearch:9200
-      - ./elk/kibana.yml:/usr/share/kibana/config/kibana.yml
+      - ../config/elk/kibana.yml:/usr/share/kibana/config/kibana.yml
     links:
       - elasticsearch
 

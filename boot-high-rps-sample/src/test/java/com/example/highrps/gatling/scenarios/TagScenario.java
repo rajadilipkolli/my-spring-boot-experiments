@@ -1,7 +1,9 @@
 package com.example.highrps.gatling.scenarios;
 
-import static io.gatling.javaapi.core.CoreDsl.*;
-import static io.gatling.javaapi.http.HttpDsl.*;
+import static io.gatling.javaapi.core.CoreDsl.exec;
+import static io.gatling.javaapi.core.CoreDsl.feed;
+import static io.gatling.javaapi.http.HttpDsl.http;
+import static io.gatling.javaapi.http.HttpDsl.status;
 
 import com.example.highrps.gatling.feeders.TagFeeder;
 import io.gatling.javaapi.core.ChainBuilder;

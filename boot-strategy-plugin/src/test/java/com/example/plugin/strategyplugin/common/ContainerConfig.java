@@ -14,7 +14,11 @@ public class ContainerConfig {
     @Bean
     @ServiceConnection
     LgtmStackContainer lgtmContainer() {
-        return new LgtmStackContainer(DockerImageName.parse("grafana/otel-lgtm").withTag("0.39.0"))
+        return createLgtmContainer();
+    }
+
+    static LgtmStackContainer createLgtmContainer() {
+        return new LgtmStackContainer(DockerImageName.parse("grafana/otel-lgtm").withTag("0.44.0"))
                 .withStartupTimeout(Duration.ofMinutes(2));
     }
 

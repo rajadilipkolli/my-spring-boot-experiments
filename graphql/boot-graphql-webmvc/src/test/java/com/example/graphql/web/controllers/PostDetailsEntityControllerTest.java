@@ -109,6 +109,6 @@ class PostDetailsEntityControllerTest {
     }
 
     private PostDetailsResponse getPostDetails() {
-        return new PostDetailsResponse("junitDetailsKey", LocalDateTime.now(), "junit");
+        return new PostDetailsResponse(1L, "junitDetailsKey", LocalDateTime.now(), "junit");
     }
 }

@@ -8,6 +8,10 @@ import com.example.graphql.repositories.PostDetailsRepository;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.core.convert.ConversionService;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.ScrollPosition;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,7 +48,20 @@ public class PostDetailsService {
     public Optional<PostDetailsResponse> updatePostDetails(
             PostDetailsEntity postDetailsObj, PostDetailsRequest postDetailsRequest) {
         postDetailsObj.setDetailsKey(postDetailsRequest.detailsKey());
+        if (postDetailsRequest.createdBy() != null) {
+            postDetailsObj.setCreatedBy(postDetailsRequest.createdBy());
+        }
         PostDetailsEntity persistedDetails = postDetailsRepository.save(postDetailsObj);
         return Optional.ofNullable(appConversionService.convert(persistedDetails, PostDetailsResponse.class));
+    }
+
+    public long countPostDetails() {
+        return postDetailsRepository.count();
+    }
+
+    public Window<PostDetailsResponse> findAllPostDetails(ScrollPosition scrollPosition, int limit) {
+        var detailsWindow = postDetailsRepository.findAllBy(
+                scrollPosition == null ? ScrollPosition.offset() : scrollPosition, Limit.of(limit), Sort.by("id"));
+        return detailsWindow.map(details -> appConversionService.convert(details, PostDetailsResponse.class));
     }
 }

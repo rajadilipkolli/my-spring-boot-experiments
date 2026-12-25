@@ -1,5 +1,6 @@
 package com.example.mongoes.common;
 
+import java.time.Duration;
 import java.util.Map;
 import org.springframework.boot.devtools.restart.RestartScope;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -16,15 +17,15 @@ public class ContainersConfig {
     @Bean
     @RestartScope
     ElasticsearchContainer elasticsearchContainer() {
-        return new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.5.7")
+        return new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.6.0")
                 .withEnv(Map.of("xpack.security.enabled", "false"))
-                .withStartupTimeout(java.time.Duration.ofMinutes(3));
+                .withStartupTimeout(Duration.ofMinutes(3));
     }
 
     @ServiceConnection
     @Bean
     @RestartScope
     MongoDBContainer mongoDBContainer() {
-        return new MongoDBContainer(DockerImageName.parse("mongo").withTag("9.0.8")).withSharding();
+        return new MongoDBContainer(DockerImageName.parse("mongo").withTag("9.0.9")).withSharding();
     }
 }

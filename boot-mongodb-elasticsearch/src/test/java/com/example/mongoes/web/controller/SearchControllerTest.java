@@ -306,8 +306,7 @@ class SearchControllerTest {
                     "type": "https://api.mongoes.com/errors/validation-error",
                     "title": "Bad Request",
                     "status": 400,
-                    "detail": "Required query parameter '%s' is not present.",
-                    "instance": "/search/restaurant/withInRange"
+                    "detail": "Required query parameter '%s' is not present."
                 }
                 """;
 
@@ -348,7 +347,7 @@ class SearchControllerTest {
                     .jsonPath("$.detail")
                     .isEqualTo("Validation failed")
                     .jsonPath("$.instance")
-                    .isEqualTo("/search/restaurant/withInRange")
+                    .doesNotExist()
                     .jsonPath("$.violations[0].object")
                     .isEqualTo("SearchController")
                     .jsonPath("$.violations[0].field")
@@ -375,7 +374,9 @@ class SearchControllerTest {
                     .expectStatus()
                     .isBadRequest()
                     .expectBody()
-                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lat"));
+                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lat"))
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -394,7 +395,9 @@ class SearchControllerTest {
                     .expectStatus()
                     .isBadRequest()
                     .expectBody()
-                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lon"));
+                    .json(MISSING_PARAMETER_ERROR_JSON.formatted("lon"))
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
     }
 
@@ -424,10 +427,11 @@ class SearchControllerTest {
                                 "type": "https://api.mongoes.com/errors/validation-error",
                                 "title": "Bad Request",
                                 "status": 400,
-                                "detail": "Required query parameter 'distance' is not present.",
-                                "instance": "/search/restaurant/withInRange"
+                                "detail": "Required query parameter 'distance' is not present."
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -454,7 +458,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/withInRange",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -464,7 +467,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
     }
 
@@ -688,10 +693,11 @@ class SearchControllerTest {
                                 "type": "https://api.mongoes.com/errors/validation-error",
                                 "title": "Bad Request",
                                 "status": 400,
-                                "detail": "Required query parameter 'lowerLimit' is not present.",
-                                "instance": "/search/restaurant/range"
+                                "detail": "Required query parameter 'lowerLimit' is not present."
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -713,10 +719,11 @@ class SearchControllerTest {
                                 "type": "https://api.mongoes.com/errors/validation-error",
                                 "title": "Bad Request",
                                 "status": 400,
-                                "detail": "Required query parameter 'upperLimit' is not present.",
-                                "instance": "/search/restaurant/range"
+                                "detail": "Required query parameter 'upperLimit' is not present."
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -740,7 +747,6 @@ class SearchControllerTest {
                             	"title": "Constraint Violation",
                             	"status": 400,
                             	"detail": "Validation failed",
-                            	"instance": "/search/restaurant/range",
                             	"violations": [
                             		{
                             			"object": "SearchController",
@@ -750,7 +756,9 @@ class SearchControllerTest {
                             		}
                             	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -774,7 +782,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/range",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -784,7 +791,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -808,7 +817,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/range",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -818,7 +826,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
 
         @Test
@@ -842,7 +852,6 @@ class SearchControllerTest {
                              	"title": "Constraint Violation",
                              	"status": 400,
                              	"detail": "Validation failed",
-                             	"instance": "/search/restaurant/range",
                              	"violations": [
                              		{
                              			"object": "SearchController",
@@ -852,7 +861,9 @@ class SearchControllerTest {
                              		}
                              	]
                             }
-                            """);
+                            """)
+                    .jsonPath("$.instance")
+                    .doesNotHaveJsonPath();
         }
     }
 

@@ -180,7 +180,7 @@ class ReactivePostControllerTest {
                 .jsonPath("$.detail")
                 .isEqualTo("Invalid request content.")
                 .jsonPath("$.instance")
-                .isEqualTo("/api/posts/")
+                .doesNotHaveJsonPath()
                 .jsonPath("$.violations")
                 .isArray()
                 .jsonPath("$.violations")

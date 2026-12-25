@@ -18,7 +18,6 @@
   * [GraphQl implementation using webmvc](graphql/boot-graphql-webmvc/README.md)
 * [httpClients](httpClients/README.md)
   * [http-proxy](httpClients/boot-http-proxy/README.md)
-  * [rest-template](httpClients/boot-rest-template/README.md)
   * [rest-client](httpClients/boot-restclient/README.md)
   * [spring-grpc](httpClients/boot-spring-grpc/README.md)
   * [web-client-mvc](httpClients/boot-web-client-mvc/README.md)

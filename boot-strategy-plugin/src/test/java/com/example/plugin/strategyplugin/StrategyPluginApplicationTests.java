@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -19,6 +20,9 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
 
     private static final Logger logger =
             LoggerFactory.getLogger(StrategyPluginApplicationTests.class);
+
+    @Value("${loki.uri}")
+    private String lokiPushUri;
 
     @Test
     void fetchingExcel() {
@@ -31,6 +35,7 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .bodyJson()
+                .doesNotHavePath("$.instance")
                 .convertTo(ProblemDetail.class)
                 .satisfies(problemDetail -> {
                     assertThat(problemDetail.getDetail())
@@ -39,10 +44,6 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
                     assertThat(problemDetail.getStatus()).isEqualTo(400);
                     assertThat(problemDetail.getType())
                             .hasToString("https://api.service.com/errors/bad-request");
-                    assertThat(problemDetail.getInstance())
-                            .isNotNull()
-                            .extracting(Object::toString)
-                            .isEqualTo("/fetch");
                 });
     }
 
@@ -83,19 +84,21 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
         }
 
         // When: Wait for logs to be batched and sent to Loki
+        // Then: Verify logs are present in Loki with correct format
         await().atMost(60, TimeUnit.SECONDS)
                 .pollInterval(5, TimeUnit.SECONDS)
-                .untilAsserted(() -> {
-                    // Then: Verify logs are present in Loki with correct format
-                    verifyLogsInLoki();
-                });
+                .untilAsserted(this::verifyLogsInLoki);
 
         System.out.println(
                 "✓ Loki4j 2.0 migration verified: logs are being sent to Loki successfully");
     }
 
     private void verifyLogsInLoki() {
-        RestClient lokiClient = RestClient.builder().baseUrl("http://localhost:3100").build();
+        String lokiBase =
+                lokiPushUri.contains("/loki/api/v1/push")
+                        ? lokiPushUri.substring(0, lokiPushUri.indexOf("/loki/api/v1/push"))
+                        : lokiPushUri;
+        RestClient lokiClient = RestClient.builder().baseUrl(lokiBase).build();
 
         // Check if Loki is available and has labels
         JsonNode labelsResponse =
@@ -129,7 +132,7 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
 
                 if (response != null && response.has("data")) {
                     JsonNode streams = response.get("data").get("result");
-                    if (streams != null && streams.isArray() && streams.size() > 0) {
+                    if (streams != null && streams.isArray() && !streams.isEmpty()) {
                         break;
                     }
                 }
@@ -142,11 +145,11 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
         assertThat(response).isNotNull().withFailMessage("Could not find any logs in Loki");
 
         // Verify the response structure
-        assertThat(response.get("status").asText()).isEqualTo("success");
+        assertThat(response.get("status").asString()).isEqualTo("success");
 
         JsonNode data = response.get("data");
         assertThat(data).isNotNull();
-        assertThat(data.get("resultType").asText()).isEqualTo("streams");
+        assertThat(data.get("resultType").asString()).isEqualTo("streams");
 
         JsonNode streams = data.get("result");
         assertThat(streams).isNotNull();
@@ -166,7 +169,7 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
         boolean foundTestLog = false;
         for (JsonNode entry : entries) {
             if (entry.isArray() && entry.size() >= 2) {
-                String logMessage = entry.get(1).asText();
+                String logMessage = entry.get(1).asString();
                 if (logMessage.contains("StrategyController")
                         || logMessage.contains("fetching data for type")
                         || logMessage.contains("writing data for type")
@@ -180,7 +183,7 @@ class StrategyPluginApplicationTests extends AbstractIntegrationTest {
         }
 
         // If we found logs in Loki, the migration is successful regardless of specific content
-        assertThat(foundTestLog || entries.size() > 0)
+        assertThat(foundTestLog || !entries.isEmpty())
                 .isTrue()
                 .withFailMessage("Expected to find logs in Loki");
     }

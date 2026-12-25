@@ -13,8 +13,20 @@
         <sonar.projectKey>rajadilipkolli_my-spring-boot-experiments</sonar.projectKey>
         <sonar.organization>rajadilipkolli</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.scanner.skipJreProvisioning>true</sonar.scanner.skipJreProvisioning>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
     </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>${sonar-maven-plugin.version}</version>
+            </plugin>
+        </plugins>
+    </build>
 
     <modules>
         <module>batch-boot-jpa-sample</module>
@@ -35,7 +47,6 @@
         <module>graphql/boot-graphql-webmvc</module>
         <module>httpClients/boot-http-proxy</module>
         <module>httpClients/boot-restclient</module>
-        <module>httpClients/boot-rest-template</module>
         <module>httpClients/boot-web-client-mvc</module>
         <module>httpClients/boot-spring-grpc</module>
         <module>httpClients/boot-web-client-webflux</module>

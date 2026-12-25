@@ -11,7 +11,6 @@ import com.example.custom.sequence.model.response.PagedResult;
 import io.hypersistence.utils.jdbc.validator.SQLStatementCountValidator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Objects;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -144,7 +143,7 @@ class OrderControllerIT extends AbstractIntegrationTest {
                     assertThat(problem.getTitle()).isEqualTo("Constraint Violation");
                     assertThat(problem.getStatus()).isEqualTo(400);
                     assertThat(problem.getDetail()).isEqualTo("Invalid request content.");
-                    assertThat(Objects.requireNonNull(problem.getInstance())).hasToString("/api/orders");
+                    assertThat(problem.getInstance()).isNull();
                     assertThat(problem.getProperties()).hasSize(1);
                     Object violations = problem.getProperties().get("violations");
                     assertThat(violations).isInstanceOf(List.class);

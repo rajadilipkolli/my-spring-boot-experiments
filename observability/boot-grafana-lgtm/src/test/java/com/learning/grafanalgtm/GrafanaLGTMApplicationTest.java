@@ -4,7 +4,9 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
 
 import com.learning.grafanalgtm.common.ContainerConfig;
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.micrometer.tracing.test.autoconfigure.AutoConfigureTracing;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.testcontainers.grafana.LgtmStackContainer;
@@ -25,6 +28,7 @@ import org.testcontainers.grafana.LgtmStackContainer;
 @SpringBootTest(
         classes = {ContainerConfig.class},
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTracing
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GrafanaLGTMApplicationTest {
 
@@ -104,25 +108,29 @@ class GrafanaLGTMApplicationTest {
 
     @Test
     void tempoQuery() {
-        when().get("/greetings")
+        String traceId = when().get("/greetings")
                 .then()
                 .statusCode(HttpStatus.SC_OK)
                 .contentType(ContentType.JSON)
-                .header("X-Trace-Id", not(empty()))
-                .body("message", is("Hello, Guest!"));
+                .header("X-Trace-Id", not(isEmptyOrNullString()))
+                .body("message", is("Hello, Guest!"))
+                .extract()
+                .header("X-Trace-Id");
 
         RestAssured.port = lgtmContainer.getMappedPort(3000);
+        String query = "{ trace:id = \"%s\" && span.http.response.status_code = \"200\" }".formatted(traceId);
 
-        given().contentType(ContentType.URLENC)
-                .body("q={span.http.response.status_code=\"200\"}")
-                .when()
-                .post("/api/datasources/proxy/uid/tempo/api/search")
-                .then()
-                .statusCode(HttpStatus.SC_OK)
-                .contentType(ContentType.JSON)
-                .body("metrics.completedJobs", is(3))
-                .body("metrics.totalJobs", is(3))
-                .log()
-                .all();
+        // Export and ingestion happen asynchronously before Tempo can find the trace.
+        await().pollInterval(Duration.ofSeconds(1))
+                .atMost(Duration.ofSeconds(30))
+                .untilAsserted(() -> {
+                    given().queryParam("q", query)
+                            .when()
+                            .get("/api/datasources/proxy/uid/tempo/api/search")
+                            .then()
+                            .statusCode(HttpStatus.SC_OK)
+                            .contentType(ContentType.JSON)
+                            .body("traces.traceID", hasItem(traceId));
+                });
     }
 }

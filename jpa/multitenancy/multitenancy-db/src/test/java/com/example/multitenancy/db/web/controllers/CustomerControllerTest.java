@@ -119,7 +119,7 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.title", is("Constraint Violation")))
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.detail", is("Invalid request content.")))
-                .andExpect(jsonPath("$.instance", is("/api/customers")))
+                .andExpect(jsonPath("$.instance").doesNotExist())
                 .andExpect(jsonPath("$.violations").isArray())
                 .andExpect(jsonPath("$.violations.length()").value(greaterThan(0)))
                 .andExpect(jsonPath("$.violations[0].field").exists())
