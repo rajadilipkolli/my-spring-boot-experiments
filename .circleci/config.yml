@@ -87,8 +87,9 @@ jobs:
             echo "Container ${CIRCLE_NODE_INDEX}/${CIRCLE_NODE_TOTAL} assigned modules: ${MODULES:-<none>}"
 
             if [ -n "$MODULES" ]; then
-              mvn -B -T 1C verify \
+              mvn -B -ntp -T 1C verify \
                 -pl "$MODULES" \
+                -Pcoverage \
                 -Dmaven.artifact.threads=8 \
                 -Dspring-boot.repackage.skip=true \
                 -Dcyclonedx.skip=true
@@ -101,6 +102,21 @@ jobs:
           key: m2-v1-{{ checksum "/tmp/m2-node-key.txt" }}
           paths:
             - ~/.m2/repository
+
+      - run:
+          name: Collect Test Results
+          command: |
+            mkdir -p ~/test-results/junit
+            find . -type f \( -path "*/surefire-reports/TEST-*.xml" -o -path "*/failsafe-reports/TEST-*.xml" \) | \
+              while IFS= read -r f; do
+                rel=$(echo "$f" | sed 's|^\./||')
+                dest=~/test-results/junit/"${rel//\//_}"
+                cp "$f" "$dest"
+              done
+          when: always
+
+      - store_test_results:
+          path: ~/test-results
 
       - run:
           name: Package Target Outputs for SonarCloud
@@ -146,8 +162,7 @@ jobs:
       MAVEN_OPTS: "-Xmx4g -XX:+UseG1GC"
 
     steps:
-      - checkout:
-          method: full
+      - checkout
 
       - install_java_25
 
@@ -229,7 +244,7 @@ jobs:
       - run:
           name: Run SonarCloud Analysis
           command: |
-            mvn -B -T 1C initialize \
+            mvn -B -ntp -T 1C initialize \
               org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
               -Dmaven.artifact.threads=8 \
               -Dsonar.token="$SONAR_TOKEN"
