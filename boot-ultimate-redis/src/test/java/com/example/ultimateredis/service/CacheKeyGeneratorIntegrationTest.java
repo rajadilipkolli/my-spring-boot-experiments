@@ -1,9 +1,10 @@
 package com.example.ultimateredis.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.example.ultimateredis.common.AbstractIntegrationTest;
-import java.util.Set;
+import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,9 @@ import org.springframework.cache.interceptor.SimpleKey;
 import org.springframework.data.redis.cache.RedisCache;
 
 class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
+
+    // The Redis cache writer can return before writes and evictions are visible.
+    private static final Duration CACHE_UPDATE_TIMEOUT = Duration.ofSeconds(2);
 
     @BeforeEach
     void setUp() {
@@ -31,14 +35,15 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
                 relevant, UUID.randomUUID().toString());
         assertThat(myCache.getStatistics().getMisses()).isEqualTo(missesBefore + 1);
 
+        String expectedKey = "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey(relevant);
+        await().atMost(CACHE_UPDATE_TIMEOUT)
+                .untilAsserted(
+                        () -> assertThat(redisTemplate.keys("myCache::*")).containsExactly(expectedKey));
+
         String second = cacheServiceWithCustomKey.cacheWithKeyGenerator(
                 relevant, UUID.randomUUID().toString());
         assertThat(second).isEqualTo(first);
         assertThat(myCache.getStatistics().getHits()).isEqualTo(hitsBefore + 1);
-
-        String expectedKey = "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey(relevant);
-        Set<String> keys = redisTemplate.keys("myCache::*");
-        assertThat(keys).containsExactly(expectedKey);
     }
 
     @Test
@@ -53,12 +58,14 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
         String first = cacheServiceWithCustomKey.cacheWithSingleKey(relevant);
         assertThat(myCache.getStatistics().getMisses()).isEqualTo(missesBefore + 1);
 
+        String expectedKey = "myCache::v3_singleParam_" + relevant;
+        await().atMost(CACHE_UPDATE_TIMEOUT)
+                .untilAsserted(
+                        () -> assertThat(redisTemplate.hasKey(expectedKey)).isTrue());
+
         String second = cacheServiceWithCustomKey.cacheWithSingleKey(relevant);
         assertThat(second).isEqualTo(first);
         assertThat(myCache.getStatistics().getHits()).isEqualTo(hitsBefore + 1);
-
-        String expectedKey = "myCache::v3_singleParam_" + relevant;
-        assertThat(redisTemplate.hasKey(expectedKey)).isTrue();
     }
 
     @Test
@@ -76,11 +83,11 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
                 valueB, UUID.randomUUID().toString());
 
         assertThat(myCache.getStatistics().getMisses()).isEqualTo(missesBefore + 2);
-        Set<String> keys = redisTemplate.keys("myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_*");
-        assertThat(keys)
-                .containsExactlyInAnyOrder(
-                        "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey(valueA),
-                        "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_" + new SimpleKey(valueB));
+        String keyPrefix = "myCache::CacheServiceWithCustomKey_cacheWithKeyGenerator_";
+        await().atMost(CACHE_UPDATE_TIMEOUT)
+                .untilAsserted(() -> assertThat(redisTemplate.keys(keyPrefix + "*"))
+                        .containsExactlyInAnyOrder(
+                                keyPrefix + new SimpleKey(valueA), keyPrefix + new SimpleKey(valueB)));
     }
 
     @Test
@@ -89,11 +96,15 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
         cacheServiceWithCustomKey.cacheThis(relevant, UUID.randomUUID().toString());
 
         String expectedKey = "myCache::v2_myPrefix_" + relevant;
-        assertThat(redisTemplate.hasKey(expectedKey)).isTrue();
+        await().atMost(CACHE_UPDATE_TIMEOUT)
+                .untilAsserted(
+                        () -> assertThat(redisTemplate.hasKey(expectedKey)).isTrue());
         assertThat(redisTemplate.keys("myCache::CacheServiceWithCustomKey_*")).isEmpty();
 
         cacheServiceWithCustomKey.forgetAboutThis(relevant);
-        assertThat(redisTemplate.hasKey(expectedKey)).isFalse();
+        await().atMost(CACHE_UPDATE_TIMEOUT)
+                .untilAsserted(
+                        () -> assertThat(redisTemplate.hasKey(expectedKey)).isFalse());
     }
 
     @Test
@@ -106,10 +117,14 @@ class CacheKeyGeneratorIntegrationTest extends AbstractIntegrationTest {
         assertThat(populated).isEqualTo(expectedValue);
 
         String expectedKey = "myControlledCache::v2_myControlledPrefix_" + relevant;
-        assertThat(redisTemplate.hasKey(expectedKey)).isTrue();
+        await().atMost(CACHE_UPDATE_TIMEOUT)
+                .untilAsserted(
+                        () -> assertThat(redisTemplate.hasKey(expectedKey)).isTrue());
         assertThat(controlledCacheServiceWithGenericKey.getFromCache(relevant)).isEqualTo(expectedValue);
 
         controlledCacheServiceWithGenericKey.removeFromCache(relevant);
-        assertThat(redisTemplate.hasKey(expectedKey)).isFalse();
+        await().atMost(CACHE_UPDATE_TIMEOUT)
+                .untilAsserted(
+                        () -> assertThat(redisTemplate.hasKey(expectedKey)).isFalse());
     }
 }
