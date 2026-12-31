@@ -2,7 +2,7 @@ package com.example.opensearch.web.controllers;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.closeTo;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.data.geo.Point;
+import org.springframework.http.HttpMethod;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SearchControllerIT extends AbstractIntegrationTest {
@@ -61,7 +62,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchPhrase() throws Exception {
         this.mockMvc
-                .perform(get("/search/borough").param("query", BOROUGH_NAME))
+                .perform(request(HttpMethod.QUERY, "/search/borough").param("query", BOROUGH_NAME))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(2)))
                 .andExpect(jsonPath("$.totalElements", is(2)))
@@ -78,7 +79,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchMulti() throws Exception {
         this.mockMvc
-                .perform(get("/search/multi").param("query", BOROUGH_NAME))
+                .perform(request(HttpMethod.QUERY, "/search/multi").param("query", BOROUGH_NAME))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(2)))
                 .andExpect(jsonPath("$.totalElements", is(2)))
@@ -95,7 +96,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchTermForBorough() throws Exception {
         this.mockMvc
-                .perform(get("/search/term/borough").param("query", BOROUGH_NAME))
+                .perform(request(HttpMethod.QUERY, "/search/term/borough").param("query", BOROUGH_NAME))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(2)))
                 .andExpect(jsonPath("$.totalElements", is(2)))
@@ -112,7 +113,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchTerms() throws Exception {
         this.mockMvc
-                .perform(get("/search/terms").param("query", BOROUGH_NAME))
+                .perform(request(HttpMethod.QUERY, "/search/terms").param("query", BOROUGH_NAME))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(2)))
                 .andExpect(jsonPath("$.totalElements", is(2)))
@@ -129,7 +130,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void queryBoolWithMust() throws Exception {
         this.mockMvc
-                .perform(get("/search/must/bool")
+                .perform(request(HttpMethod.QUERY, "/search/must/bool")
                         .param("borough", BOROUGH_NAME)
                         .param("cuisine", CUISINE_NAME)
                         .param("name", RESTAURANT_NAME))
@@ -148,7 +149,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchBoolShould() throws Exception {
         this.mockMvc
-                .perform(get("/search/should/bool")
+                .perform(request(HttpMethod.QUERY, "/search/should/bool")
                         .param("borough", BOROUGH_NAME)
                         .param("cuisine", CUISINE_NAME)
                         .param("name", RESTAURANT_NAME))
@@ -168,7 +169,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchWildCardBoroughFail() throws Exception {
         this.mockMvc
-                .perform(get("/search/wildcard/borough").param("query", "Spumoni"))
+                .perform(request(HttpMethod.QUERY, "/search/wildcard/borough").param("query", "Spumoni"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(0)))
                 .andExpect(jsonPath("$.totalElements", is(0)))
@@ -183,7 +184,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchWildCardBorough() throws Exception {
         this.mockMvc
-                .perform(get("/search/wildcard/borough").param("query", "ines"))
+                .perform(request(HttpMethod.QUERY, "/search/wildcard/borough").param("query", "ines"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(1)))
                 .andExpect(jsonPath("$.totalElements", is(1)))
@@ -199,7 +200,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchRegularExpression() throws Exception {
         this.mockMvc
-                .perform(get("/search/regexp/borough").param("query", "B.[a-z]*"))
+                .perform(request(HttpMethod.QUERY, "/search/regexp/borough").param("query", "B.[a-z]*"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(2)))
                 .andExpect(jsonPath("$.totalElements", is(2)))
@@ -216,7 +217,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchSimpleQueryForBoroughAndCuisine() throws Exception {
         this.mockMvc
-                .perform(get("/search/simple").param("query", BOROUGH_NAME))
+                .perform(request(HttpMethod.QUERY, "/search/simple").param("query", BOROUGH_NAME))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(2)))
                 .andExpect(jsonPath("$.totalElements", is(2)))
@@ -233,8 +234,9 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchRestaurantIdRange() throws Exception {
         this.mockMvc
-                .perform(
-                        get("/search/restaurant/range").param("lowerLimit", "1").param("upperLimit", "10"))
+                .perform(request(HttpMethod.QUERY, "/search/restaurant/range")
+                        .param("lowerLimit", "1")
+                        .param("upperLimit", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.size()", is(1)))
                 .andExpect(jsonPath("$.totalElements", is(1)))
@@ -250,7 +252,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchDateRange() throws Exception {
         this.mockMvc
-                .perform(get("/search/date/range")
+                .perform(request(HttpMethod.QUERY, "/search/date/range")
                         .param(
                                 "fromDate",
                                 LocalDateTime.of(2021, 12, 31, 23, 59, 59).toString())
@@ -271,7 +273,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void aggregateSearch() throws Exception {
         this.mockMvc
-                .perform(get("/search/aggregate")
+                .perform(request(HttpMethod.QUERY, "/search/aggregate")
                         .param("searchKeyword", "Pizza")
                         .param("fieldNames", "name", "borough", "cuisine"))
                 .andExpect(status().isOk())
@@ -294,7 +296,7 @@ class SearchControllerIT extends AbstractIntegrationTest {
     @Test
     void searchRestaurantsWithInRange() throws Exception {
         this.mockMvc
-                .perform(get("/search/restaurant/withInRange")
+                .perform(request(HttpMethod.QUERY, "/search/restaurant/withInRange")
                         .param("lat", "40.75")
                         .param("lon", "-73.9")
                         .param("distance", "50"))

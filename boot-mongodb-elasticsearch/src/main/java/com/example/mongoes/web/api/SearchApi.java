@@ -22,6 +22,8 @@ import jakarta.validation.constraints.Positive;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -62,7 +64,7 @@ public interface SearchApi {
                         content = @Content(schema = @Schema(implementation = Restaurant.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/borough")
+    @RequestMapping(path = "/search/borough", method = RequestMethod.QUERY)
     Flux<Restaurant> searchPhrase(
             @RequestParam @NotBlank(message = "Query cannot be blank") String query,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) Integer limit,
@@ -104,7 +106,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/multi")
+    @RequestMapping(path = "/search/multi", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchMulti(
             @RequestParam @NotBlank(message = "Query cannot be blank") String query,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) Integer limit,
@@ -144,7 +146,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/term/borough")
+    @RequestMapping(path = "/search/term/borough", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchTermForBorough(
             @RequestParam @NotBlank(message = "Query cannot be blank") String query,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) Integer limit,
@@ -188,7 +190,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/terms")
+    @RequestMapping(path = "/search/terms", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchTerms(
             @RequestParam("query") @NotEmpty(message = "Queries list cannot be empty")
                     List<@Valid @NotBlank(message = "Query term cannot be blank") String> queries,
@@ -241,7 +243,7 @@ public interface SearchApi {
                         content = @Content(schema = @Schema(implementation = Restaurant.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/must/bool")
+    @RequestMapping(path = "/search/must/bool", method = RequestMethod.QUERY)
     Flux<Restaurant> searchBoolMust(
             @RequestParam @NotBlank(message = "Borough cannot be blank") String borough,
             @RequestParam @NotBlank(message = "Cuisine cannot be blank") String cuisine,
@@ -278,7 +280,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/should/bool")
+    @RequestMapping(path = "/search/should/bool", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchBoolShould(
             @RequestParam String borough,
             @RequestParam String cuisine,
@@ -301,7 +303,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/wildcard")
+    @RequestMapping(path = "/search/wildcard", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchWildcard(
             @Parameter(description = "Wildcard pattern for search", example = "Man")
                     @RequestParam
@@ -326,7 +328,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/regexp/borough")
+    @RequestMapping(path = "/search/regexp/borough", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchRegularExpression(
             @Parameter(description = "Regular expression pattern", example = "Man.*")
                     @RequestParam
@@ -358,7 +360,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/simple")
+    @RequestMapping(path = "/search/simple", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchSimpleQueryForBoroughAndCuisine(
             @Parameter(description = "Search query string", example = "Manhattan AND Italian")
                     @RequestParam
@@ -389,7 +391,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/restaurant/range")
+    @RequestMapping(path = "/search/restaurant/range", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchRestaurantIdRange(
             @Parameter(description = "Lower limit of restaurant ID", example = "1000")
                     @RequestParam
@@ -426,7 +428,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/date/range")
+    @RequestMapping(path = "/search/date/range", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchDateRange(
             @Parameter(description = "Start date (ISO format)", example = "2024-01-01")
                     @RequestParam
@@ -467,7 +469,7 @@ public interface SearchApi {
                                                                 SearchPageResponse.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/aggregate")
+    @RequestMapping(path = "/search/aggregate", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> aggregateSearch(
             @Parameter(description = "Search keyword", example = "Italian")
                     @RequestParam
@@ -503,7 +505,7 @@ public interface SearchApi {
                         content = @Content(schema = @Schema(implementation = ResultData.class))),
                 @ApiResponse(responseCode = "400", description = "Invalid parameters provided")
             })
-    @GetMapping("/search/restaurant/withInRange")
+    @RequestMapping(path = "/search/restaurant/withInRange", method = RequestMethod.QUERY)
     Flux<ResultData> searchRestaurantsWithInRange(
             @Parameter(
                             description = "Latitude coordinate (between -90 and 90)",
@@ -570,7 +572,7 @@ public interface SearchApi {
                         description = "Page offset",
                         example = "0")
             })
-    @GetMapping("/search/knn")
+    @RequestMapping(path = "/search/knn", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchKnn(
             @RequestParam @ValidVector List<Float> vector,
             @RequestParam(defaultValue = "5", required = false)
@@ -620,7 +622,7 @@ public interface SearchApi {
                         description = "Page offset",
                         example = "0")
             })
-    @GetMapping("/search/hybrid")
+    @RequestMapping(path = "/search/hybrid", method = RequestMethod.QUERY)
     Mono<ResponseEntity<SearchPageResponse<Restaurant>>> searchHybrid(
             @RequestParam @NotBlank(message = "Query cannot be blank") String query,
             @RequestParam @ValidVector List<Float> vector,

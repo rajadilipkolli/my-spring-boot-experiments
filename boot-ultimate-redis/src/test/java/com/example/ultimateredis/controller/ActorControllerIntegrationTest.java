@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
@@ -88,7 +89,7 @@ class ActorControllerIntegrationTest extends AbstractIntegrationTest {
     @Test
     void shouldGetActorByName() {
         this.mockMvcTester
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/api/actors/search/by-name")
                 .param("name", testActor1.getName())
                 .assertThat()
@@ -108,7 +109,7 @@ class ActorControllerIntegrationTest extends AbstractIntegrationTest {
         String nonExistingName = "Non Existing Actor";
 
         this.mockMvcTester
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/api/actors/search/by-name")
                 .param("name", nonExistingName)
                 .assertThat()
@@ -118,7 +119,7 @@ class ActorControllerIntegrationTest extends AbstractIntegrationTest {
     @Test
     void shouldGetActorByNameAndAge() {
         this.mockMvcTester
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/api/actors/search/by-name-and-age")
                 .param("name", testActor1.getName())
                 .param("age", String.valueOf(testActor1.getAge()))
@@ -303,7 +304,7 @@ class ActorControllerIntegrationTest extends AbstractIntegrationTest {
 
         // Verify all actors with that name were deleted
         this.mockMvcTester
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/api/actors/search/by-name")
                 .param("name", testActor2.getName())
                 .assertThat()
@@ -336,7 +337,7 @@ class ActorControllerIntegrationTest extends AbstractIntegrationTest {
         int nonExistingAge = 99;
 
         this.mockMvcTester
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/api/actors/search/by-name-and-age")
                 .param("name", nonExistingName)
                 .param("age", String.valueOf(nonExistingAge))
@@ -384,7 +385,7 @@ class ActorControllerIntegrationTest extends AbstractIntegrationTest {
 
         // Search for actor with special characters by name
         this.mockMvcTester
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/api/actors/search/by-name")
                 .param("name", specialName)
                 .assertThat()
