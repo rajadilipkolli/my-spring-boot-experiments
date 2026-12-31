@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -49,7 +50,7 @@ public class ActorController {
         return ResponseEntity.ok(new GenericResponse<>(actor));
     }
 
-    @GetMapping("/search/by-name")
+    @RequestMapping(path = "/search/by-name", method = RequestMethod.QUERY)
     public ResponseEntity<GenericResponse<Actor>> getActorByName(@RequestParam String name) {
         log.info("Fetching actor with name: {}", name);
         Actor actor = actorService
@@ -58,7 +59,7 @@ public class ActorController {
         return ResponseEntity.ok(new GenericResponse<>(actor));
     }
 
-    @GetMapping("/search/by-name-and-age")
+    @RequestMapping(path = "/search/by-name-and-age", method = RequestMethod.QUERY)
     public ResponseEntity<GenericResponse<Actor>> getActorByNameAndAge(
             @RequestParam String name, @RequestParam int age) {
         log.info("Fetching actor with name: {} and age: {}", name, age);

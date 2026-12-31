@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.geo.Point;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.web.util.UriBuilder;
 
@@ -88,7 +89,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchBorough() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/search/borough?query=manhattan&limit=5&offset=0")
                 .exchange()
                 .expectStatus()
@@ -101,7 +102,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchMulti_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/multi")
@@ -140,7 +141,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchTermForBorough_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/term/borough")
@@ -174,7 +175,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchTerms_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/terms")
@@ -208,7 +209,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchBoolMust_ShouldReturnMatchingRestaurants() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/must/bool")
@@ -251,7 +252,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchBoolShould_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/should/bool")
@@ -288,7 +289,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchWildcard_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/wildcard")
@@ -323,7 +324,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchRegularExpression_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/regexp/borough")
@@ -351,7 +352,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchSimpleQuery_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/simple")
@@ -382,7 +383,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchRestaurantIdRange_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/restaurant/range")
@@ -415,7 +416,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void searchDateRange_ShouldReturnSearchPage() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/date/range")
@@ -450,7 +451,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     void aggregateSearch_ShouldReturnAggregationResponse() {
 
         webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path("/search/aggregate")
@@ -496,7 +497,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
                                 .build();
 
         this.webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri(uriFunction)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -515,7 +516,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     @Test
     void knnSearchEndpoint() {
         this.webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/search/knn?vector=0.9,0.1,0.1&k=1&limit=10&offset=0")
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -532,7 +533,7 @@ class SearchControllerIntTest extends AbstractIntegrationTest {
     @Test
     void hybridSearchEndpoint() {
         this.webTestClient
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/search/hybrid?query=Brooklyn&vector=0.9,0.1,0.1&k=1&limit=10&offset=0")
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()

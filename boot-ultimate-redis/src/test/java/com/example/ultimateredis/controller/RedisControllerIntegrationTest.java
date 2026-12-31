@@ -15,6 +15,7 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
@@ -83,7 +84,7 @@ class RedisControllerIntegrationTest extends AbstractIntegrationTest {
     @Order(3)
     void getKeysByPattern() {
         this.mockMvcTester
-                .get()
+                .method(HttpMethod.QUERY)
                 .uri("/v1/redis/keys")
                 .param("pattern", "test:*")
                 .assertThat()
@@ -117,7 +118,7 @@ class RedisControllerIntegrationTest extends AbstractIntegrationTest {
         // Verify keys are deleted
         await().atMost(Duration.ofSeconds(2))
                 .untilAsserted(() -> this.mockMvcTester
-                        .get()
+                        .method(HttpMethod.QUERY)
                         .uri("/v1/redis/keys")
                         .param("pattern", "test:*")
                         .assertThat()

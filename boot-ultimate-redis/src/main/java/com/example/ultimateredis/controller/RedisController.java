@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -52,7 +53,7 @@ public class RedisController {
             description =
                     "Retrieve Redis keys matching the specified pattern. Use with caution as patterns like '*' can impact performance.")
     @Parameter(name = "pattern", description = "Redis key pattern (e.g., 'user:*', 'cache:session:*')")
-    @GetMapping("/keys")
+    @RequestMapping(path = "/keys", method = RequestMethod.QUERY)
     public ResponseEntity<GenericResponse<Set<String>>> getKeysByPattern(@RequestParam String pattern) {
         if (pattern == null || pattern.trim().isEmpty()) {
             throw new IllegalArgumentException("Pattern cannot be null or empty");

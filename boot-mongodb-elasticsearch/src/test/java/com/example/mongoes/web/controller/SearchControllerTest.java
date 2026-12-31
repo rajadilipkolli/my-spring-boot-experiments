@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.http.HttpMethod;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Flux;
@@ -33,7 +34,7 @@ class SearchControllerTest {
         @ValueSource(ints = {-100, -1})
         void whenOffsetIsNegative_thenBadRequest(int offset) {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/borough?query=test&offset=" + offset)
                     .exchange()
                     .expectStatus()
@@ -43,7 +44,7 @@ class SearchControllerTest {
         @Test
         void whenQueryIsBlank_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/borough?query=")
                     .exchange()
                     .expectStatus()
@@ -53,7 +54,7 @@ class SearchControllerTest {
         @Test
         void whenLimitExceeds100_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/borough?query=test&limit=101")
                     .exchange()
                     .expectStatus()
@@ -65,7 +66,7 @@ class SearchControllerTest {
             given(searchService.searchMatchBorough("test", 0, 10)).willReturn(Flux.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/borough?query=test&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -81,7 +82,7 @@ class SearchControllerTest {
                     .willReturn(Flux.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/must/bool")
@@ -99,7 +100,7 @@ class SearchControllerTest {
         @Test
         void whenBoroughIsBlank_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/must/bool")
@@ -115,7 +116,7 @@ class SearchControllerTest {
         @Test
         void whenCuisineIsBlank_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/must/bool")
@@ -131,7 +132,7 @@ class SearchControllerTest {
         @Test
         void whenNameIsBlank_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/must/bool")
@@ -147,7 +148,7 @@ class SearchControllerTest {
         @Test
         void whenLimitExceeds100_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/must/bool")
@@ -164,7 +165,7 @@ class SearchControllerTest {
         @Test
         void whenLimitIsZero_thenSearchMustBoolReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/must/bool")
@@ -181,7 +182,7 @@ class SearchControllerTest {
         @Test
         void whenOffsetIsNegative_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/must/bool")
@@ -201,7 +202,7 @@ class SearchControllerTest {
         @Test
         void whenFieldNamesIsEmpty_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/aggregate?searchKeyword=test&fieldNames=")
                     .exchange()
                     .expectStatus()
@@ -211,7 +212,7 @@ class SearchControllerTest {
         @Test
         void whenSearchKeywordIsBlank_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/aggregate?searchKeyword=&fieldNames=name")
                     .exchange()
                     .expectStatus()
@@ -230,7 +231,7 @@ class SearchControllerTest {
                                             false)));
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/aggregate?searchKeyword=test&fieldNames=name&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -243,7 +244,7 @@ class SearchControllerTest {
         @Test
         void whenLatitudeExceeds90_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/restaurant/withInRange?lat=91&lon=0&distance=10&unit=km")
                     .exchange()
                     .expectStatus()
@@ -253,7 +254,7 @@ class SearchControllerTest {
         @Test
         void whenLongitudeExceeds180_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/restaurant/withInRange?lat=0&lon=181&distance=10&unit=km")
                     .exchange()
                     .expectStatus()
@@ -263,7 +264,7 @@ class SearchControllerTest {
         @Test
         void whenDistanceIsNegative_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/restaurant/withInRange?lat=0&lon=0&distance=-1&unit=km")
                     .exchange()
                     .expectStatus()
@@ -273,7 +274,7 @@ class SearchControllerTest {
         @Test
         void whenUnitIsInvalid_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/restaurant/withInRange?lat=0&lon=0&distance=10&unit=invalid")
                     .exchange()
                     .expectStatus()
@@ -287,7 +288,7 @@ class SearchControllerTest {
                     .willReturn(Flux.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(
                             "/search/restaurant/withInRange?lat=40.7128&lon=-74.0060&distance=10&unit=km")
                     .exchange()
@@ -325,7 +326,7 @@ class SearchControllerTest {
                 double rejectedValue,
                 String expectedMessage) {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/withInRange")
@@ -362,7 +363,7 @@ class SearchControllerTest {
         @DisplayName("Should return 400 when latitude is missing")
         void whenLatitudeMissing_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/withInRange")
@@ -383,7 +384,7 @@ class SearchControllerTest {
         @DisplayName("Should return 400 when longitude is missing")
         void whenLongitudeMissing_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/withInRange")
@@ -409,7 +410,7 @@ class SearchControllerTest {
         @DisplayName("Should return 400 when distance is missing")
         void whenDistanceMissing_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/withInRange")
@@ -438,7 +439,7 @@ class SearchControllerTest {
         @DisplayName("Should return 400 when distance is negative")
         void whenDistanceNegative_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/withInRange")
@@ -482,7 +483,7 @@ class SearchControllerTest {
         @DisplayName("Should return 400 when unit is invalid")
         void whenUnitInvalid_thenReturns400(String invalidUnit) {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/withInRange")
@@ -503,7 +504,7 @@ class SearchControllerTest {
         @DisplayName("Should use default unit (km) when unit is not provided")
         void whenUnitNotProvided_thenUsesDefault() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/withInRange")
@@ -525,7 +526,7 @@ class SearchControllerTest {
                     .willReturn(Mono.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/date/range")
@@ -540,7 +541,7 @@ class SearchControllerTest {
         @Test
         void whenInvalidFromDateFormat_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/date/range")
@@ -555,7 +556,7 @@ class SearchControllerTest {
         @Test
         void whenInvalidToDateFormat_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/date/range")
@@ -569,7 +570,12 @@ class SearchControllerTest {
 
         @Test
         void whenMissingDates_thenReturns400() {
-            webTestClient.get().uri("/search/date/range").exchange().expectStatus().isBadRequest();
+            webTestClient
+                    .method(HttpMethod.QUERY)
+                    .uri("/search/date/range")
+                    .exchange()
+                    .expectStatus()
+                    .isBadRequest();
         }
     }
 
@@ -579,7 +585,7 @@ class SearchControllerTest {
         @Test
         void whenQueriesListIsEmpty_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/terms")
@@ -593,7 +599,7 @@ class SearchControllerTest {
         @Test
         void whenQueriesListContainsBlankValue_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/terms")
@@ -607,7 +613,7 @@ class SearchControllerTest {
         @Test
         void whenLimitExceeds100_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/terms")
@@ -622,7 +628,7 @@ class SearchControllerTest {
         @Test
         void whenOffsetIsNegative_thenBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/terms")
@@ -640,7 +646,7 @@ class SearchControllerTest {
                     .willReturn(Mono.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/terms")
@@ -662,7 +668,7 @@ class SearchControllerTest {
             given(searchService.searchRestaurantIdRange(1000L, 2000L, 0, 10))
                     .willReturn(Mono.empty());
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/range")
@@ -677,7 +683,7 @@ class SearchControllerTest {
         @Test
         void searchRestaurantIdRange_WithNullLowerLimit_ShouldReturnBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/range")
@@ -703,7 +709,7 @@ class SearchControllerTest {
         @Test
         void searchRestaurantIdRange_WithNullUpperLimit_ShouldReturnBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/range")
@@ -729,7 +735,7 @@ class SearchControllerTest {
         @Test
         void searchRestaurantIdRange_WithZeroLowerLimit_ShouldReturnBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/range")
@@ -764,7 +770,7 @@ class SearchControllerTest {
         @Test
         void searchRestaurantIdRange_WithZeroUpperLimit_ShouldReturnBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/range")
@@ -799,7 +805,7 @@ class SearchControllerTest {
         @Test
         void searchRestaurantIdRange_WithNegativeLowerLimit_ShouldReturnBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/range")
@@ -834,7 +840,7 @@ class SearchControllerTest {
         @Test
         void searchRestaurantIdRange_WithNegativeUpperLimit_ShouldReturnBadRequest() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/restaurant/range")
@@ -875,7 +881,7 @@ class SearchControllerTest {
                     .willReturn(Mono.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/should/bool")
@@ -893,7 +899,7 @@ class SearchControllerTest {
         @Test
         void whenLimitExceeds100_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/should/bool")
@@ -910,7 +916,7 @@ class SearchControllerTest {
         @Test
         void whenLimitIsZero_thenSearchShouldBoolReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/should/bool")
@@ -927,7 +933,7 @@ class SearchControllerTest {
         @Test
         void whenOffsetIsNegative_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri(uriBuilder ->
                             uriBuilder
                                     .path("/search/should/bool")
@@ -949,7 +955,7 @@ class SearchControllerTest {
             given(searchService.wildcardSearch("Man", 0, 10)).willReturn(Mono.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/wildcard?query=Man&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -959,7 +965,7 @@ class SearchControllerTest {
         @Test
         void whenQueryIsBlank_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/wildcard?query=&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -969,7 +975,7 @@ class SearchControllerTest {
         @Test
         void whenLimitExceeds100_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/wildcard?query=Man&limit=101&offset=0")
                     .exchange()
                     .expectStatus()
@@ -979,7 +985,7 @@ class SearchControllerTest {
         @Test
         void whenOffsetIsNegative_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/wildcard?query=Man&limit=10&offset=-1")
                     .exchange()
                     .expectStatus()
@@ -994,7 +1000,7 @@ class SearchControllerTest {
             given(searchService.regExpSearch("Man.*", 0, 10)).willReturn(Mono.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/regexp/borough?query=Man.*&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -1004,7 +1010,7 @@ class SearchControllerTest {
         @Test
         void whenQueryIsBlank_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/regexp/borough?query=&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -1014,7 +1020,7 @@ class SearchControllerTest {
         @Test
         void whenLimitExceeds100_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/regexp/borough?query=Man.*&limit=101&offset=0")
                     .exchange()
                     .expectStatus()
@@ -1024,7 +1030,7 @@ class SearchControllerTest {
         @Test
         void whenOffsetIsNegative_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/regexp/borough?query=Man.*&limit=10&offset=-1")
                     .exchange()
                     .expectStatus()
@@ -1042,7 +1048,7 @@ class SearchControllerTest {
                     .willReturn(Mono.empty());
 
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/simple?query=Manhattan AND Italian&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -1052,7 +1058,7 @@ class SearchControllerTest {
         @Test
         void whenQueryIsBlank_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/simple?query=&limit=10&offset=0")
                     .exchange()
                     .expectStatus()
@@ -1062,7 +1068,7 @@ class SearchControllerTest {
         @Test
         void whenLimitExceeds100_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/simple?query=Manhattan AND Italian&limit=101&offset=0")
                     .exchange()
                     .expectStatus()
@@ -1072,7 +1078,7 @@ class SearchControllerTest {
         @Test
         void whenOffsetIsNegative_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/simple?query=Manhattan AND Italian&limit=10&offset=-1")
                     .exchange()
                     .expectStatus()
@@ -1086,7 +1092,7 @@ class SearchControllerTest {
         @Test
         void whenVectorHasFewerThanThreeComponents_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/knn?vector=0.1,0.2")
                     .exchange()
                     .expectStatus()
@@ -1096,7 +1102,7 @@ class SearchControllerTest {
         @Test
         void whenVectorHasMoreThanThreeComponents_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/knn?vector=0.1,0.2,0.3,0.4")
                     .exchange()
                     .expectStatus()
@@ -1106,7 +1112,7 @@ class SearchControllerTest {
         @Test
         void whenVectorIsZeroVector_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/knn?vector=0.0,0.0,0.0")
                     .exchange()
                     .expectStatus()
@@ -1116,7 +1122,7 @@ class SearchControllerTest {
         @Test
         void whenHybridVectorIsZeroVector_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/hybrid?query=pizza&vector=0.0,0.0,0.0")
                     .exchange()
                     .expectStatus()
@@ -1126,7 +1132,7 @@ class SearchControllerTest {
         @Test
         void whenKExceeds100_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/knn?vector=0.1,0.2,0.3&k=101")
                     .exchange()
                     .expectStatus()
@@ -1136,7 +1142,7 @@ class SearchControllerTest {
         @Test
         void whenHybridKExceeds100_thenReturns400() {
             webTestClient
-                    .get()
+                    .method(HttpMethod.QUERY)
                     .uri("/search/hybrid?query=pizza&vector=0.1,0.2,0.3&k=101")
                     .exchange()
                     .expectStatus()

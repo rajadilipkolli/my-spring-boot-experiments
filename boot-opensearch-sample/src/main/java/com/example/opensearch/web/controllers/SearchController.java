@@ -7,7 +7,8 @@ import com.example.opensearch.services.RestaurantSearchService;
 import io.micrometer.core.annotation.Timed;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,7 +22,7 @@ public class SearchController {
         this.searchService = searchService;
     }
 
-    @GetMapping("/search/borough")
+    @RequestMapping(path = "/search/borough", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchPhrase(
             @RequestParam String query,
             @RequestParam(defaultValue = "10") Integer limit,
@@ -29,7 +30,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.findByBorough(query, offset, limit));
     }
 
-    @GetMapping("/search/multi")
+    @RequestMapping(path = "/search/multi", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchMulti(
             @RequestParam String query,
             @RequestParam(defaultValue = "10") Integer limit,
@@ -38,7 +39,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.multiSearchQuery(query, offset, limit, prefixPhraseEnabled));
     }
 
-    @GetMapping("/search/term/borough")
+    @RequestMapping(path = "/search/term/borough", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchTermForBorough(
             @RequestParam String query,
             @RequestParam(defaultValue = "10") Integer limit,
@@ -46,7 +47,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.termQueryForBorough(query, offset, limit));
     }
 
-    @GetMapping("/search/terms")
+    @RequestMapping(path = "/search/terms", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchTerms(
             @RequestParam("query") List<String> queries,
             @RequestParam(defaultValue = "10") Integer limit,
@@ -54,7 +55,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.termsQueryForBorough(queries, offset, limit));
     }
 
-    @GetMapping("/search/must/bool")
+    @RequestMapping(path = "/search/must/bool", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> queryBoolWithMust(
             @RequestParam String borough,
             @RequestParam String cuisine,
@@ -64,7 +65,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.queryBoolWithMust(borough, cuisine, name, offset, limit));
     }
 
-    @GetMapping("/search/should/bool")
+    @RequestMapping(path = "/search/should/bool", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchBoolShould(
             @RequestParam String borough,
             @RequestParam String cuisine,
@@ -74,7 +75,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.queryBoolWithShould(borough, cuisine, name, offset, limit));
     }
 
-    @GetMapping("/search/wildcard/borough")
+    @RequestMapping(path = "/search/wildcard/borough", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchWildCardBorough(
             @RequestParam String query,
             @RequestParam(defaultValue = "10") Integer limit,
@@ -82,7 +83,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.wildcardSearch(query, offset, limit));
     }
 
-    @GetMapping("/search/regexp/borough")
+    @RequestMapping(path = "/search/regexp/borough", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchRegularExpression(
             @RequestParam String query,
             @RequestParam(defaultValue = "10") Integer limit,
@@ -90,7 +91,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.regExpSearch(query, offset, limit));
     }
 
-    @GetMapping("/search/simple")
+    @RequestMapping(path = "/search/simple", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchSimpleQueryForBoroughAndCuisine(
             @RequestParam String query,
             @RequestParam(defaultValue = "10") Integer limit,
@@ -98,7 +99,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.searchSimpleQueryForBoroughAndCuisine(query, offset, limit));
     }
 
-    @GetMapping("/search/restaurant/range")
+    @RequestMapping(path = "/search/restaurant/range", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchRestaurantIdRange(
             @RequestParam Long lowerLimit,
             @RequestParam Long upperLimit,
@@ -107,7 +108,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.searchRestaurantIdRange(lowerLimit, upperLimit, offset, limit));
     }
 
-    @GetMapping("/search/date/range")
+    @RequestMapping(path = "/search/date/range", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> searchDateRange(
             @RequestParam String fromDate,
             @RequestParam String toDate,
@@ -116,7 +117,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.searchDateRange(fromDate, toDate, offset, limit));
     }
 
-    @GetMapping("/search/aggregate")
+    @RequestMapping(path = "/search/aggregate", method = RequestMethod.QUERY)
     public ResponseEntity<PagedResult<Restaurant>> aggregateSearch(
             @RequestParam String searchKeyword,
             @RequestParam List<String> fieldNames,
@@ -128,7 +129,7 @@ public class SearchController {
                 searchService.aggregateSearch(searchKeyword, fieldNames, sortOrder, limit, offset, sortFields));
     }
 
-    @GetMapping("/search/restaurant/withInRange")
+    @RequestMapping(path = "/search/restaurant/withInRange", method = RequestMethod.QUERY)
     public ResponseEntity<List<ResultData>> searchRestaurantsWithInRange(
             @RequestParam Double lat,
             @RequestParam Double lon,
